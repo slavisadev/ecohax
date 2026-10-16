@@ -34,7 +34,7 @@ The full plan is in `/root/.claude/plans/abstract-swinging-hummingbird.md`; its 
 - [x] catalog: categories, challenge search/detail (quiz answers hidden), admin CRUD with version snapshots
 - [x] progression: XP ledger, levels, category progress, stats, achievements, showcase
 - [x] character: character, equipment, unlocks (listens to progression events)
-- [ ] quests: start, logs, steps, completion rules, period keys, idempotency, review hooks
+- [x] quests: start, logs, steps, completion rules, period keys, idempotency, review hooks (smoke-tested via API)
 - [x] media: upload intents, PUT content, finalize/re-encode, serve, public copy, cleanup
 - [ ] community: posts, feed, comments, reactions, follows, journals, public profiles
 - [ ] discussions

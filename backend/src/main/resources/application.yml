@@ -24,9 +24,10 @@ spring:
       port: ${REDIS_PORT:6379}
       database: ${REDIS_DB:5}
   session:
-    redis:
-      namespace: ecoquest:session
-      repository-type: indexed
+    data:
+      redis:
+        namespace: ecoquest:session
+        repository-type: indexed
     timeout: 30d
   servlet:
     multipart:

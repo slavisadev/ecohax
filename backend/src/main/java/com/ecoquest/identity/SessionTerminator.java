@@ -8,13 +8,17 @@ import org.springframework.stereotype.Component;
 @Component
 class SessionTerminator {
 
-    private final FindByIndexNameSessionRepository<? extends Session> sessions;
+    @SuppressWarnings("rawtypes")
+    private final FindByIndexNameSessionRepository sessions;
 
-    SessionTerminator(FindByIndexNameSessionRepository<? extends Session> sessions) {
+    @SuppressWarnings("rawtypes")
+    SessionTerminator(FindByIndexNameSessionRepository sessions) {
         this.sessions = sessions;
     }
 
     void terminateAll(String username) {
-        sessions.findByPrincipalName(username).keySet().forEach(sessions::deleteById);
+        @SuppressWarnings("unchecked")
+        java.util.Map<String, ? extends Session> found = sessions.findByPrincipalName(username);
+        found.keySet().forEach(sessions::deleteById);
     }
 }

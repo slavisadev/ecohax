@@ -240,7 +240,7 @@ public class ProgressionService {
                 .list();
         record Candidate(long id, String code, String name, String criteria, Long reward) {}
         var candidates = jdbc.sql("""
-                select a.id, a.code, a.name, a.criteria, a.reward_asset_id from achievements a
+                select a.id, a.code, a.name, a.criteria, a.reward_asset_id as reward from achievements a
                 where not exists (select 1 from user_achievements ua where ua.user_id = ? and ua.achievement_id = a.id)""")
                 .param(userId).query(Candidate.class).list();
         List<AchievementView> unlocked = new ArrayList<>();

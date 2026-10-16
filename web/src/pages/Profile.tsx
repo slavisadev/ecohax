@@ -316,7 +316,7 @@ export function Settings() {
               <label className="label" htmlFor="s-country">
                 Country code
               </label>
-              <input id="s-country" className="input uppercase" maxLength={2} pattern="[A-Za-z]{2}" placeholder="e.g. RS" value={f.country} onChange={set('country')} />
+              <input id="s-country" className="input uppercase placeholder:normal-case" maxLength={2} pattern="[A-Za-z]{2}" placeholder="e.g. RS" value={f.country} onChange={set('country')} />
             </div>
             <div>
               <label className="label" htmlFor="s-tz">

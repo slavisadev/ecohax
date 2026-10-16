@@ -9,9 +9,8 @@ export function Welcome() {
   return (
     <div className="flex min-h-svh flex-col">
       <div className="relative">
-        <img src="/brand/hero.png" alt="" className="h-72 w-full object-cover" />
+        <img src="/brand/hero.png" alt="EcoQuest" className="h-72 w-full object-cover object-top" />
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-parchment" />
-        <img src="/brand/logo.png" alt="EcoQuest" className="absolute left-1/2 top-6 w-64 -translate-x-1/2 drop-shadow-xl" />
       </div>
       <div className="flex flex-1 flex-col gap-5 px-6 pb-10">
         <div className="text-center">

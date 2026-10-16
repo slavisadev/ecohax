@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { Empty, ErrorBox, Modal, PageHeader, Spinner, Tabs, useToast } from '../components/ui'
 import { get, put } from '../lib/api'
 import { RARITY_STYLE, TIERS, timeAgo } from '../lib/format'
@@ -7,7 +8,9 @@ import { useAssets, useProgression, useUnlocks } from '../lib/queries'
 import type { Achievement } from '../lib/types'
 
 export default function Badges() {
-  const [tab, setTab] = useState<'badges' | 'titles' | 'path'>('badges')
+  const [params, setParams] = useSearchParams()
+  const tab = (params.get('tab') as 'badges' | 'titles' | 'path') ?? 'badges'
+  const setTab = (v: string) => setParams({ tab: v }, { replace: true })
   return (
     <div>
       <PageHeader title="Badges & Rewards">

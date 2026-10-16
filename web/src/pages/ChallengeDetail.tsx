@@ -1,7 +1,7 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { CategoryIcon, XpPill } from '../components/Challenge'
+import { CategoryIcon } from '../components/Challenge'
 import { RewardModal } from '../components/RewardModal'
 import { PhotoPicker, ShareDialog } from '../components/Share'
 import { ErrorBox, PageHeader, ProgressBar, Spinner, useToast } from '../components/ui'
@@ -74,7 +74,7 @@ export default function ChallengeDetail() {
       <div className="flex flex-col gap-4 p-4">
         <section className="card p-4">
           <p className="font-sub font-bold">{c.summary}</p>
-          <p className="mt-2 whitespace-pre-wrap text-[15px] text-charcoal/85">{c.description}</p>
+          {c.description.trim() !== c.summary.trim() && <p className="mt-2 whitespace-pre-wrap text-[15px] text-charcoal/85">{c.description}</p>}
           {c.targetCount > 1 && c.type !== 'PROJECT' && (
             <p className="mt-3 text-sm">
               <b>Goal:</b> {c.targetCount} {c.unit ?? (c.type === 'WEEKLY' ? 'days this week' : 'times')}
@@ -333,11 +333,7 @@ function CompletionPanel({ quest }: { quest: Quest }) {
             disabled={submit.isPending || !quest.canSubmit || (needsPhoto && photos.length === 0) || !quizReady}
             onClick={onSubmit}
           >
-            {submit.isPending ? 'Submitting…' : (
-              <>
-                Complete <XpPill xp={c.xpReward} />
-              </>
-            )}
+            {submit.isPending ? 'Submitting…' : `Complete · +${c.xpReward} XP`}
           </button>
         </section>
       )}

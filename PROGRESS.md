@@ -23,7 +23,7 @@ The full plan is in `/root/.claude/plans/abstract-swinging-hummingbird.md`; its 
 ## Environment
 - DB role `ecoquest`, databases `ecoquest` and `ecoquest_test`. Credentials are in `.env.local`, which is gitignored and loaded by `application.yml`.
 - JDK: `openjdk-25-jdk-headless` (apt).
-- Build the backend with `cd backend && MAVEN_OPTS=-Xmx512m ./mvnw -B -ntp verify`. The box has only 3.7 GB RAM.
+- Deploy everything with `deploy/deploy.sh [--skip-tests]` (builds API + web, restarts `ecoquest`, waits for health). Build the backend with `cd backend && MAVEN_OPTS=-Xmx512m ./mvnw -B -ntp verify`. The box has only 3.7 GB RAM.
 
 ## Status
 - [x] Setup: git, JDK 25, Node 22, Postgres DBs, scaffolds, brand assets extracted (`web/public/brand`, PWA icons)
@@ -40,10 +40,17 @@ The full plan is in `/root/.claude/plans/abstract-swinging-hummingbird.md`; its 
 - [x] discussions
 - [x] moderation: reports (auto-hide at 3), review queue, hide/remove/restore, suspend, actions log
 - [x] notifications (async @ApplicationModuleListener, outbox-backed)
-- [x] backend tests: 11 passing (`./mvnw test`). Covers modularity, quest rules, idempotency, evidence review, EXIF stripping, private media, reversal, blocks, reports, auth. Tests use the ecoquest_test DB with Flyway clean, Redis db 6 and a fixed clock of 2026-10-18.
+- [x] backend tests: 12 passing (incl. admin account deletion) (`./mvnw test`). Covers modularity, quest rules, idempotency, evidence review, EXIF stripping, private media, reversal, blocks, reports, auth. Tests use the ecoquest_test DB with Flyway clean, Redis db 6 and a fixed clock of 2026-10-18.
 - [x] web app: all screens built and deployed (auth, onboarding flow A, home, quests/skill paths, challenge detail with logs/steps/quiz/evidence/reward/share, community feed/posts/discussions/journals, badges/unlocks/hero path, profile/character/settings/history, notifications, admin+moderation, PWA). Live at https://wc.cerseilabs.com.
 - [x] web polish: headless Chromium walk-through at 390px (onboarding→complete→reward, all tabs) with no console errors; vitest unit tests for api client + format helpers (`npm test`)
 - [x] deploy: systemd unit `ecoquest` (user ecoquest, /opt/ecoquest/ecoquest.jar, env /etc/ecoquest/ecoquest.env), `deploy/deploy.sh` rebuilds both. Smoke-tested register→complete through nginx.
+
+- [x] admin account deletion: `DELETE /api/v1/admin/users/{id}` (not self, not admins) + Delete button on /admin/users
+- [x] `slavisa` (slavisadev@gmail.com) promoted to ADMIN on 2026-10-16
+
+## Open items / next steps
+- Delete leftover test accounts `u415` and `u26045` (ids 1, 2) from /admin/users. The user is doing this in the UI; the classifier blocks credential reads, so don't try password resets.
+- Optional polish: richer skill-tree visuals, push notifications, offline log queue, more seed content.
 
 ## Notes for whoever resumes
 - Module dependency order, which must have no cycles: shared ← identity, catalog, media ← progression ← character, quests ← community, discussions ← moderation ← notifications.

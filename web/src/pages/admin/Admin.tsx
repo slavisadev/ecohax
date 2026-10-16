@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, NavLink, Navigate, Outlet } from 'react-router'
 import { AuthorLine } from '../../components/Avatar'
 import { Empty, ErrorBox, Modal, Spinner, useToast } from '../../components/ui'
-import { get, post, put, qs } from '../../lib/api'
+import { del, get, post, put, qs } from '../../lib/api'
 import { POLICY_LABEL, timeAgo } from '../../lib/format'
 import { isAdmin, isModerator, useSession } from '../../lib/session'
 import type { AdminUser, ModAction, PendingReview, ReportGroup, Role } from '../../lib/types'
@@ -216,6 +216,7 @@ export function ActionLog() {
 }
 
 export function UserAdmin() {
+  const { user: me } = useSession()
   const qc = useQueryClient()
   const toast = useToast()
   const [q, setQ] = useState('')
@@ -228,6 +229,14 @@ export function UserAdmin() {
   const status = useMutation({
     mutationFn: ({ id, suspend }: { id: number; suspend: boolean }) => post(`/moderation/users/${id}/${suspend ? 'suspend' : 'unsuspend'}`, { reason: null }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'users'] }),
+    onError: toast.error,
+  })
+  const remove = useMutation({
+    mutationFn: (id: number) => del(`/admin/users/${id}`),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin', 'users'] })
+      toast.ok('Account deleted')
+    },
     onError: toast.error,
   })
   return (
@@ -256,6 +265,15 @@ export function UserAdmin() {
             <button className={u.status === 'SUSPENDED' ? 'btn-ghost min-h-9 py-1 text-sm' : 'btn-danger min-h-9 py-1 text-sm'} onClick={() => status.mutate({ id: u.id, suspend: u.status !== 'SUSPENDED' })}>
               {u.status === 'SUSPENDED' ? 'Unsuspend' : 'Suspend'}
             </button>
+            {u.id !== me?.id && u.role !== 'ADMIN' && (
+              <button
+                className="btn-ghost min-h-9 py-1 text-sm text-danger"
+                disabled={remove.isPending}
+                onClick={() => confirm(`Permanently delete @${u.username}? Their profile, photos and posts are removed. This cannot be undone.`) && remove.mutate(u.id)}
+              >
+                Delete
+              </button>
+            )}
           </div>
         ))
       )}

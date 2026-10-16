@@ -180,6 +180,28 @@ public class IdentityService implements UserDetailsService {
         if (!encoder.matches(password, user.passwordHash)) {
             throw ApiException.forbidden("Password is incorrect");
         }
+        anonymise(user, userId);
+    }
+
+    /** Admin removal of an account (e.g. spam or test accounts); same anonymisation as self-deletion. */
+    @Transactional
+    void deleteAccountAsAdmin(long userId, long actorId) {
+        if (userId == actorId) {
+            throw ApiException.badRequest("self_delete", "Delete your own account from Settings instead");
+        }
+        var user = users.findById(userId).orElseThrow(() -> ApiException.notFound("User"));
+        if ("DELETED".equals(user.status)) {
+            throw ApiException.notFound("User");
+        }
+        if ("ADMIN".equals(user.role)) {
+            throw ApiException.badRequest("admin_delete", "Remove the admin role before deleting this account");
+        }
+        audit.record(actorId, "user.admin_delete", "USER", userId, user.username);
+        anonymise(user, actorId);
+    }
+
+    private void anonymise(User user, long actorId) {
+        long userId = user.id;
         String oldUsername = user.username;
         String token = UUID.randomUUID().toString().replace("-", "");
         user.status = "DELETED";
@@ -195,7 +217,7 @@ public class IdentityService implements UserDetailsService {
             p.visibility = "PRIVATE";
         });
         jdbc.sql("delete from user_blocks where blocker_id = :u or blocked_id = :u").param("u", userId).update();
-        audit.record(userId, "user.deleted", "USER", userId, null);
+        audit.record(actorId, "user.deleted", "USER", userId, null);
         events.publishEvent(new IdentityEvents.UserDeleted(userId));
         sessions.terminateAll(oldUsername);
     }

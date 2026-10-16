@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -45,5 +46,11 @@ class AdminUserController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void role(@AuthenticationPrincipal AuthUser me, @PathVariable long id, @RequestBody RoleRequest r) {
         identity.setRole(id, r.role(), me.id());
+    }
+
+    @DeleteMapping("/api/v1/admin/users/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void delete(@AuthenticationPrincipal AuthUser me, @PathVariable long id) {
+        identity.deleteAccountAsAdmin(id, me.id());
     }
 }

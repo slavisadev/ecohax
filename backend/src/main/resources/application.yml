@@ -26,6 +26,7 @@ spring:
   session:
     redis:
       namespace: ecoquest:session
+      repository-type: indexed
     timeout: 30d
   servlet:
     multipart:

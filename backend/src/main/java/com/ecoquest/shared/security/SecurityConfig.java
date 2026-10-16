@@ -45,7 +45,8 @@ class SecurityConfig {
                         "/api/v1/categories", "/api/v1/challenges", "/api/v1/challenges/*",
                         "/api/v1/avatar-assets", "/api/v1/feed", "/api/v1/posts/*", "/api/v1/posts/*/comments",
                         "/api/v1/discussions", "/api/v1/discussions/*", "/api/v1/users/*", "/api/v1/users/*/posts",
-                        "/api/v1/journals/*", "/api/v1/media/*", "/api/v1/media/*/thumb").permitAll()
+                        "/api/v1/users/*/followers", "/api/v1/users/*/following", "/api/v1/users/*/journals",
+                        "/api/v1/journals/*", "/api/v1/journals/*/posts", "/api/v1/media/*", "/api/v1/media/*/thumb").permitAll()
                 .anyRequest().authenticated());
         return http.build();
     }

@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:postgresql://localhost:5432/ecoquest_test}
+  flyway:
+    clean-disabled: false
+  data:
+    redis:
+      database: 6
+ecoquest:
+  storage:
+    local-root: ${java.io.tmpdir}/ecoquest-test-media
+  rate-limit:
+    enabled: false
+logging:
+  level:
+    root: warn

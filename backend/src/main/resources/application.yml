@@ -36,7 +36,7 @@ spring:
     events:
       jdbc:
         schema-initialization:
-          enabled: true
+          enabled: false
       republish-outstanding-events-on-restart: true
       completion-mode: delete
 

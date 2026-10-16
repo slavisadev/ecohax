@@ -50,7 +50,15 @@ The full plan is in `/root/.claude/plans/abstract-swinging-hummingbird.md`; its 
 
 ## Open items / next steps
 - Delete leftover test accounts `u415` and `u26045` (ids 1, 2) from /admin/users. The user is doing this in the UI; the classifier blocks credential reads, so don't try password resets.
-- Optional polish: richer skill-tree visuals, push notifications, offline log queue, more seed content.
+- Recommended next, in order (agreed list, 2026-10-16):
+  1. Password reset by email (+ optional email verification). Needs SMTP host/credentials from the user; nothing sends email yet.
+  2. Change password / change email in Settings.
+  3. Nightly backups: `pg_dump ecoquest` + copy of `/var/lib/ecoquest/media`.
+  4. Privacy policy + terms pages; "download my data" export.
+  5. Admin CRUD for avatar assets and achievements (plan item; only challenges have an editor).
+  6. React component tests (only api/format unit tests exist).
+- Deferred/optional: OIDC login, offline log queue, push/email reminders, more seed content, higher-res art.
+- The spec PDF can't be read without poppler-utils/pypdf (not installed); the plan file summarises it.
 
 ## Notes for whoever resumes
 - Module dependency order, which must have no cycles: shared ← identity, catalog, media ← progression ← character, quests ← community, discussions ← moderation ← notifications.

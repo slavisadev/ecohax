@@ -41,8 +41,9 @@ The full plan is in `/root/.claude/plans/abstract-swinging-hummingbird.md`; its 
 - [x] moderation: reports (auto-hide at 3), review queue, hide/remove/restore, suspend, actions log
 - [x] notifications (async @ApplicationModuleListener, outbox-backed)
 - [x] backend tests: 11 passing (`./mvnw test`). Covers modularity, quest rules, idempotency, evidence review, EXIF stripping, private media, reversal, blocks, reports, auth. Tests use the ecoquest_test DB with Flyway clean, Redis db 6 and a fixed clock of 2026-10-18.
-- [ ] web app: all screens (see plan), admin and moderation screens, PWA
-- [ ] deploy: systemd unit, build, certbot, smoke test
+- [x] web app: all screens built and deployed (auth, onboarding flow A, home, quests/skill paths, challenge detail with logs/steps/quiz/evidence/reward/share, community feed/posts/discussions/journals, badges/unlocks/hero path, profile/character/settings/history, notifications, admin+moderation, PWA). Live at https://wc.cerseilabs.com.
+- [ ] web polish: browser walk-through at phone width, vitest component tests, Badges tab deep link
+- [x] deploy: systemd unit `ecoquest` (user ecoquest, /opt/ecoquest/ecoquest.jar, env /etc/ecoquest/ecoquest.env), `deploy/deploy.sh` rebuilds both. Smoke-tested register→complete through nginx.
 
 ## Notes for whoever resumes
 - Module dependency order, which must have no cycles: shared ← identity, catalog, media ← progression ← character, quests ← community, discussions ← moderation ← notifications.

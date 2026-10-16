@@ -1,0 +1,24 @@
+[Unit]
+Description=EcoQuest API (Spring Boot)
+After=network.target postgresql.service redis-server.service
+Wants=postgresql.service redis-server.service
+
+[Service]
+Type=simple
+User=ecoquest
+Group=ecoquest
+WorkingDirectory=/var/lib/ecoquest
+EnvironmentFile=/etc/ecoquest/ecoquest.env
+ExecStart=/usr/bin/java -Xms128m -Xmx512m -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError -jar /opt/ecoquest/ecoquest.jar
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/ecoquest
+
+[Install]
+WantedBy=multi-user.target

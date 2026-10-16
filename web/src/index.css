@@ -1,111 +1,90 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+@import 'tailwindcss';
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+/* EcoQuest brand tokens, from the style guide. */
+@theme {
+  --color-forest: #2e7d32;
+  --color-forest-dark: #1b5e20;
+  --color-leaf: #66bb6a;
+  --color-earth: #8d6e63;
+  --color-gold: #f9a825;
+  --color-sky: #4fc3f7;
+  --color-stone: #d7ccc8;
+  --color-charcoal: #263238;
+  --color-parchment: #f9f0e0;
+  --color-parchment-dark: #efe2c8;
+  --color-danger: #c62828;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --font-display: 'Cinzel Decorative', Georgia, serif;
+  --font-sub: 'Nunito', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+}
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
+@layer base {
+  html {
+    background: var(--color-charcoal);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    color: var(--color-charcoal);
+    background: var(--color-parchment);
+    min-height: 100svh;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-sub);
+    font-weight: 800;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 font-sub font-bold transition active:translate-y-px disabled:opacity-50;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full border border-stone bg-white/80 px-3 py-1 font-sub text-sm font-bold whitespace-nowrap;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-stone bg-[#fffaf0] shadow-[0_2px_0_rgba(141,110,99,0.25)];
   }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+  .btn-primary {
+    @apply btn bg-forest text-white shadow-[0_3px_0_var(--color-forest-dark)] hover:bg-forest-dark;
   }
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+  .btn-gold {
+    @apply btn bg-gold text-charcoal shadow-[0_3px_0_#c17900] hover:brightness-105;
   }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
+  .btn-ghost {
+    @apply btn border border-stone bg-white/70 text-charcoal hover:bg-white;
   }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+  .btn-danger {
+    @apply btn bg-danger text-white hover:brightness-110;
+  }
+  .input {
+    @apply w-full rounded-xl border border-stone bg-white px-3 py-2.5 text-base outline-none focus:border-forest focus:ring-2 focus:ring-leaf/40;
+  }
+  .label {
+    @apply mb-1 block font-sub text-sm font-bold text-charcoal/80;
+  }
+  .chip-active {
+    @apply chip border-forest bg-forest text-white;
+  }
+  .parchment-texture {
+    background-color: var(--color-parchment);
+    background-image: radial-gradient(rgba(141, 110, 99, 0.08) 1px, transparent 1px);
+    background-size: 14px 14px;
+  }
+  .header-band {
+    background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 55%, #43a047 100%);
+  }
 }

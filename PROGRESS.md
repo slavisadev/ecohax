@@ -1,7 +1,7 @@
 # EcoQuest: build progress
 
 This is the hand-off log. Read it first when resuming work, and update it and commit after each step.
-The full plan is in `/root/.claude/plans/abstract-swinging-hummingbird.md`; its key points are summarised here.
+The full plan was in `/root/.claude/plans/abstract-swinging-hummingbird.md`. That file is no longer on the server (checked 2026-12-17); its key points are summarised here.
 
 ## Sources of truth
 - `docs/EcoQuest_MVP_Product_Specification.pdf`: product, data model, API, flows.
@@ -46,12 +46,15 @@ The full plan is in `/root/.claude/plans/abstract-swinging-hummingbird.md`; its 
 - [x] web app: all screens built and deployed (auth, onboarding flow A, home, quests/skill paths, challenge detail with logs/steps/quiz/evidence/reward/share, community feed/posts/discussions/journals, badges/unlocks/hero path, profile/character/settings/history, notifications, admin+moderation, PWA). Live at https://wc.cerseilabs.com.
 - [x] web polish: headless Chromium walk-through at 390px (onboarding→complete→reward, all tabs) with no console errors; vitest unit tests for api client + format helpers (`npm test`)
 - [x] deploy: Docker Compose in `api/`, `deploy/deploy.sh` rebuilds both. Register → complete → upload → delete smoke-tested on https://ecohax.com.
+- [x] 2026-12-17: the port is committed (`5fcfc4e`). Checked again through https://ecohax.com after the commit: an API script (sign-up, onboarding, daily and weekly quests, XP, photo upload, posts, comments, reactions, follows, journals, discussions, notifications, CSRF, role checks, logout/login, account deletion) and a headless Chromium walk-through at 390px (sign-up form, all five tabs, start and complete a quest with the page's buttons). No 5xx in the nginx log. The code in the running image is the same as the commit. Not covered: admin and moderation screens, quiz, evidence review, project steps.
 - [x] demo community: `app:demo:seed --users=3000 [--days=180 --seed=2026]` (`api/src/Demo`) simulates players day by day through the real rules (levels, prerequisites, streaks, weekly logs, project steps, achievements, unlocks), then posts, comments, reactions, follows, journals and discussions. Demo accounts use `@demo.ecoquest.invalid` emails and a random unusable password. `app:demo:seed --purge` removes them all. Prod is seeded with 3000 (2026-12-17).
 
 - [x] admin account deletion: `DELETE /api/v1/admin/users/{id}` (not self, not admins) + Delete button on /admin/users
 - [x] `slavisa` (slavisadev@gmail.com) promoted to ADMIN on 2026-10-16
 
 ## Open items / next steps
+- The `ECOSESSION` cookie is sent without the `Secure` flag in production. `cookie_secure: '%env(bool:COOKIE_SECURE)%'` in `api/config/packages/framework.yaml` is resolved when the image is built, where `.env` says `COOKIE_SECURE=0`, so the value in `/etc/ecoquest/api.env` has no effect on the session cookie (the XSRF-TOKEN cookie reads the variable at run time and is `Secure`). Fix: `cookie_secure: auto`, then `deploy/deploy.sh`. HSTS on both sites limits the exposure. Found on 2026-12-17, not fixed yet.
+- The repository has no remote. The only copy is on this server.
 - Delete leftover test accounts `u415` and `u26045` (ids 1, 2) from /admin/users. The user is doing this in the UI; the classifier blocks credential reads, so don't try password resets.
 - PHPUnit tests for the Symfony API (the Java test cases are the checklist).
 - Recommended next, in order (agreed list, 2026-10-16):

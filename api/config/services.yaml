@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+parameters:
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            $storageRoot: '%env(STORAGE_ROOT)%'
+            $maxUploadBytes: '%env(int:MEDIA_MAX_UPLOAD_BYTES)%'
+            $maxDimension: '%env(int:MEDIA_MAX_DIMENSION)%'
+            $thumbDimension: '%env(int:MEDIA_THUMB_DIMENSION)%'
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            - '../src/Events/'
+            - '../src/*/Input/'
+            - '../src/Shared/Security/AuthUser.php'
+
+    app.redis:
+        class: Predis\Client
+        arguments: ['%env(REDIS_URL)%']
+
+    app.session_handler:
+        class: Symfony\Component\HttpFoundation\Session\Storage\Handler\RedisSessionHandler
+        arguments: ['@app.redis', { prefix: 'ecoquest:sess:', ttl: 2592000 }]

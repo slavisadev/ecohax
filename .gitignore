@@ -5,3 +5,6 @@ dist/
 storage/
 .idea/
 .vscode/
+
+# Symfony defaults for the API (placeholders only); real values come from /etc/ecoquest/api.env.
+!/api/.env

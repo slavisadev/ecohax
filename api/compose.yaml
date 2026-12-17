@@ -1,0 +1,34 @@
+# EcoQuest API. Uses the host's PostgreSQL and Redis, so the containers share the host network
+# and listen on 127.0.0.1 only; nginx on the host proxies /api to them.
+services:
+  api:
+    build:
+      context: .
+      target: prod
+    image: ecoquest-api:latest
+    network_mode: host
+    restart: unless-stopped
+    env_file: /etc/ecoquest/api.env
+    environment:
+      PORT: "8080"
+      STORAGE_ROOT: /var/lib/ecoquest/media
+    volumes:
+      - /var/lib/ecoquest/media:/var/lib/ecoquest/media
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Hourly housekeeping (the Spring app ran this on a scheduler).
+  cron:
+    image: ecoquest-api:latest
+    network_mode: host
+    restart: unless-stopped
+    env_file: /etc/ecoquest/api.env
+    environment:
+      STORAGE_ROOT: /var/lib/ecoquest/media
+    volumes:
+      - /var/lib/ecoquest/media:/var/lib/ecoquest/media
+    command: ["sh", "-c", "while true; do php bin/console app:media:cleanup --no-interaction; sleep 3600; done"]
+    depends_on: [api]

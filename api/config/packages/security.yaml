@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../schema.json
+security:
+    password_hashers:
+        App\Shared\Security\AuthUser:
+            id: App\Shared\Security\LegacyAwarePasswordHasher
+
+    providers:
+        app_users:
+            id: App\Shared\Security\UserProvider
+
+    firewalls:
+        dev:
+            pattern: ^/(_profiler|_wdt)
+            security: false
+        main:
+            lazy: true
+            provider: app_users
+            user_checker: App\Shared\Security\UserChecker
+            json_login:
+                check_path: /api/v1/auth/login
+                username_path: login
+                password_path: password
+                success_handler: App\Shared\Security\LoginHandler
+                failure_handler: App\Shared\Security\LoginHandler
+            entry_point: App\Shared\Security\LoginHandler
+            access_denied_handler: App\Shared\Security\LoginHandler
+
+    access_control:
+        - { path: ^/(actuator/)?health$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/auth/, roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/admin/, roles: ROLE_ADMIN }
+        - { path: ^/api/v1/moderation/, roles: ROLE_MODERATOR }
+        - { path: '^/api/v1/(categories|challenges|avatar-assets|feed|discussions)$', methods: [GET], roles: PUBLIC_ACCESS }
+        - { path: '^/api/v1/(challenges|discussions|journals|media)/[^/]+$', methods: [GET], roles: PUBLIC_ACCESS }
+        - { path: '^/api/v1/posts/[^/]+(/comments)?$', methods: [GET], roles: PUBLIC_ACCESS }
+        - { path: '^/api/v1/users/[^/]+(/(posts|followers|following|journals))?$', methods: [GET], roles: PUBLIC_ACCESS }
+        - { path: '^/api/v1/journals/[^/]+/posts$', methods: [GET], roles: PUBLIC_ACCESS }
+        - { path: '^/api/v1/media/[^/]+/thumb$', methods: [GET], roles: PUBLIC_ACCESS }
+        - { path: ^/api/, roles: ROLE_USER }
+
+    role_hierarchy:
+        ROLE_ADMIN: [ROLE_MODERATOR]
+        ROLE_MODERATOR: [ROLE_USER]
+
+when@test:
+    security:
+        password_hashers:
+            App\Shared\Security\AuthUser:
+                algorithm: plaintext

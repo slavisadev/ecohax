@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../schema.json
+framework:
+    secret: '%env(APP_SECRET)%'
+    # nginx on the host terminates TLS and proxies to the container.
+    trusted_proxies: '127.0.0.1,REMOTE_ADDR'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-host', 'x-forwarded-port']
+    session:
+        handler_id: app.session_handler
+        name: ECOSESSION
+        cookie_lifetime: 2592000
+        gc_maxlifetime: 2592000
+        cookie_secure: '%env(bool:COOKIE_SECURE)%'
+        cookie_samesite: lax
+    php_errors:
+        log: true
+    # Business-rule failures are expected answers, not server errors.
+    exceptions:
+        App\Shared\ApiException:
+            log_level: info
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file

@@ -13,17 +13,19 @@ The full plan is in `/root/.claude/plans/abstract-swinging-hummingbird.md`; its 
 - `docs/eco-habits-app.md`: earlier notes, supporting only.
 
 ## Decisions
-- **Backend:** Java 25 + Spring Boot 4.1.1, built with Maven. start.spring.io's Gradle generation was broken, which is why it's Maven. Spring Modulith 2.1 provides the modular monolith and its JDBC event publication table is the outbox. The rest of the stack is PostgreSQL 16, Flyway, Redis sessions (db 5, indexed) and Jackson 3 (`tools.jackson`).
+- **Backend (since 2026-12-17):** Symfony 8.2 on PHP 8.6, in Docker (`api/`, FrankenPHP image `dunglas/frankenphp:1-php8.6-alpine`, `network_mode: host`, listens on 127.0.0.1:8080). It is a straight port of the former Java 25/Spring Boot 4 backend (in git history before this change) with the same API contract, so the web app needed no changes. Doctrine DBAL only (raw SQL, no ORM), Doctrine Migrations (the baseline runs the old Flyway V1–V6 SQL on an empty DB), Redis sessions via Predis (db 5, prefix `ecoquest:sess:`, cookie ECOSESSION), double-submit CSRF (XSRF-TOKEN cookie / X-XSRF-TOKEN header), synchronous Symfony events instead of Modulith's outbox, and one DB transaction per non-GET request (`Shared/Http/TransactionListener`). PostgreSQL and Redis run on the host. Spring's `flyway_schema_history` and `event_publication` tables are left in place and ignored. Legacy `{bcrypt}` hashes still log in and are rehashed on login.
 - **Web:** React 19 + TypeScript + Vite 8 + Tailwind 4 + TanStack Query + React Router, as a PWA. Node 22 is installed at `/opt/node22`; the system Node 18 is left untouched, so run `export PATH=/opt/node22/bin:$PATH`.
 - **Scope:** the full MVP, PDF phases 1–4.
 - **Avatar:** the archetype painting plus equipped BACKGROUND (area scene), COMPANION, TITLE and FRAME slots. The art is cropped from the style guide into `web/public/brand/`.
-- **Media:** the client downscales photos to JPEG, then the server re-encodes them, which strips EXIF/GPS. Storage is the local filesystem (`storage/`); an S3 implementation exists behind `STORAGE_TYPE=s3`.
-- **Deploy:** https://wc.cerseilabs.com. The nginx site is `deploy/nginx-wc.cerseilabs.com.conf`, installed into sites-enabled. nginx serves `web/dist` and proxies `/api` to 127.0.0.1:8080.
+- **Media:** the client downscales photos to JPEG, then the server re-encodes them, which strips EXIF/GPS. Storage is the local filesystem (`/var/lib/ecoquest/media`, owned by uid 999 / gid 988, the same ids the container runs as). The S3 option from the Java version was not ported.
+- **Deploy:** https://ecohax.com (primary; `deploy/nginx-ecohax.com.conf`, Let's Encrypt cert, www → apex) and https://wc.cerseilabs.com. The nginx site is `deploy/nginx-wc.cerseilabs.com.conf`, installed into sites-enabled. nginx serves `web/dist` and proxies `/api` to 127.0.0.1:8080.
 
 ## Environment
-- DB role `ecoquest`, databases `ecoquest` and `ecoquest_test`. Credentials are in `.env.local`, which is gitignored and loaded by `application.yml`.
-- JDK: `openjdk-25-jdk-headless` (apt).
-- Deploy everything with `deploy/deploy.sh [--skip-tests]` (builds API + web, restarts `ecoquest`, waits for health). Build the backend with `cd backend && MAVEN_OPTS=-Xmx512m ./mvnw -B -ntp verify`. The box has only 3.7 GB RAM.
+- DB role `ecoquest`, databases `ecoquest` and `ecoquest_test`. Root `.env.local` (gitignored) holds the DB credentials.
+- Prod API config: `/etc/ecoquest/api.env` (mode 600; template `deploy/api.env.example`), read by `api/compose.yaml`.
+- Deploy everything with `deploy/deploy.sh` (builds the image and web, runs migrations, `docker compose up -d`, waits for health). Logs: `cd api && docker compose logs api`. Console: `docker compose exec api php bin/console …`. Opcache never revalidates, so code changes need a rebuild or restart. The host PHP is 8.3, so lint inside the image. The box has only 3.7 GB RAM.
+- A `cron` container runs `app:media:cleanup` hourly.
+- The Java systemd unit `ecoquest` is stopped and disabled; `/opt/ecoquest` and `/etc/ecoquest/ecoquest.env` are kept for rollback. Pre-switch DB backup: `/var/backups/ecoquest/ecoquest-pre-symfony-20261217-1248.dump`.
 
 ## Status
 - [x] Setup: git, JDK 25, Node 22, Postgres DBs, scaffolds, brand assets extracted (`web/public/brand`, PWA icons)
@@ -40,16 +42,18 @@ The full plan is in `/root/.claude/plans/abstract-swinging-hummingbird.md`; its 
 - [x] discussions
 - [x] moderation: reports (auto-hide at 3), review queue, hide/remove/restore, suspend, actions log
 - [x] notifications (async @ApplicationModuleListener, outbox-backed)
-- [x] backend tests: 12 passing (incl. admin account deletion) (`./mvnw test`). Covers modularity, quest rules, idempotency, evidence review, EXIF stripping, private media, reversal, blocks, reports, auth. Tests use the ecoquest_test DB with Flyway clean, Redis db 6 and a fixed clock of 2026-10-18.
+- [x] Symfony port verified by an end-to-end API script (register → onboarding → quests/quiz/weekly logs → XP/achievements → media → posts/comments/reactions/follows → discussions → notifications → CSRF → moderation/admin → suspend → deletion) against a copy of prod, and public responses diffed against Java. The Java unit tests were not ported; there are no PHPUnit tests yet.
 - [x] web app: all screens built and deployed (auth, onboarding flow A, home, quests/skill paths, challenge detail with logs/steps/quiz/evidence/reward/share, community feed/posts/discussions/journals, badges/unlocks/hero path, profile/character/settings/history, notifications, admin+moderation, PWA). Live at https://wc.cerseilabs.com.
 - [x] web polish: headless Chromium walk-through at 390px (onboarding→complete→reward, all tabs) with no console errors; vitest unit tests for api client + format helpers (`npm test`)
-- [x] deploy: systemd unit `ecoquest` (user ecoquest, /opt/ecoquest/ecoquest.jar, env /etc/ecoquest/ecoquest.env), `deploy/deploy.sh` rebuilds both. Smoke-tested register→complete through nginx.
+- [x] deploy: Docker Compose in `api/`, `deploy/deploy.sh` rebuilds both. Register → complete → upload → delete smoke-tested on https://ecohax.com.
+- [x] demo community: `app:demo:seed --users=3000 [--days=180 --seed=2026]` (`api/src/Demo`) simulates players day by day through the real rules (levels, prerequisites, streaks, weekly logs, project steps, achievements, unlocks), then posts, comments, reactions, follows, journals and discussions. Demo accounts use `@demo.ecoquest.invalid` emails and a random unusable password. `app:demo:seed --purge` removes them all. Prod is seeded with 3000 (2026-12-17).
 
 - [x] admin account deletion: `DELETE /api/v1/admin/users/{id}` (not self, not admins) + Delete button on /admin/users
 - [x] `slavisa` (slavisadev@gmail.com) promoted to ADMIN on 2026-10-16
 
 ## Open items / next steps
 - Delete leftover test accounts `u415` and `u26045` (ids 1, 2) from /admin/users. The user is doing this in the UI; the classifier blocks credential reads, so don't try password resets.
+- PHPUnit tests for the Symfony API (the Java test cases are the checklist).
 - Recommended next, in order (agreed list, 2026-10-16):
   1. Password reset by email (+ optional email verification). Needs SMTP host/credentials from the user; nothing sends email yet.
   2. Change password / change email in Settings.

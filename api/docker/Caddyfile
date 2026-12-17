@@ -1,0 +1,16 @@
+{
+	admin off
+	auto_https off
+	frankenphp
+}
+
+# nginx on the host terminates TLS and proxies here, whatever the Host header.
+http://:{$PORT:8080} {
+	bind 127.0.0.1
+	root * /app/public
+	encode zstd gzip
+	request_body {
+		max_size 12MB
+	}
+	php_server
+}

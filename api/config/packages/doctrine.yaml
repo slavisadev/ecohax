@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../schema.json
+# DBAL only: the services write SQL against the existing PostgreSQL schema.
+doctrine:
+    dbal:
+        url: '%env(resolve:DATABASE_URL)%'
+        server_version: '16'
+        profiling_collect_backtrace: '%kernel.debug%'
+        schema_filter: '~^(?!(flyway_schema_history|event_publication)$)~'
+
+when@test:
+    doctrine:
+        dbal:
+            dbname_suffix: '_test'

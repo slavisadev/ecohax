@@ -84,7 +84,45 @@
     background-image: radial-gradient(rgba(141, 110, 99, 0.08) 1px, transparent 1px);
     background-size: 14px 14px;
   }
+  /* The Creekside grove. The scenery gives way to one progress row when the player collapses it or the screen is short. */
+  .grove-compact {
+    display: none;
+  }
+  .grove[data-collapsed='true'] .grove-full {
+    display: none;
+  }
+  .grove[data-collapsed='true'] .grove-compact {
+    display: flex;
+  }
+  @media (max-height: 560px) {
+    .grove .grove-full {
+      display: none;
+    }
+    .grove .grove-compact {
+      display: flex;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .grove-pop {
+      transform-origin: bottom center;
+      animation: grove-pop 0.6s ease-out;
+    }
+  }
   .header-band {
     background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 55%, #43a047 100%);
+  }
+}
+
+@keyframes grove-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
   }
 }

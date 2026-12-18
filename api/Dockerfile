@@ -22,3 +22,8 @@ RUN composer dump-autoload --classmap-authoritative --no-dev \
 USER 999:988
 EXPOSE 8080
 CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
+
+# PHPUnit needs mbstring, which the app itself gets from a polyfill. Build with `--target test`
+# and run the tests with the source mounted at /app (see PROGRESS.md).
+FROM base AS test
+RUN install-php-extensions mbstring

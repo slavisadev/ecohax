@@ -1,0 +1,74 @@
+[
+  {
+    "id": "grove-water",
+    "icon": "water",
+    "en": [
+      "Refill station",
+      "Fill a reusable bottle before leaving home."
+    ],
+    "sr": [
+      "Putuj sa vodom",
+      "Napuni svoju flašu pre izlaska."
+    ]
+  },
+  {
+    "id": "grove-bike",
+    "icon": "bike",
+    "en": [
+      "The scenic route",
+      "Replace one short car trip with a walk, ride or public transit."
+    ],
+    "sr": [
+      "Drugim putem",
+      "Umesto automobila za jednu kratku vožnju izaberi šetnju, bicikl ili javni prevoz."
+    ]
+  },
+  {
+    "id": "grove-food",
+    "icon": "food",
+    "en": [
+      "Fridge rescue",
+      "Plan a meal around an ingredient you already have."
+    ],
+    "sr": [
+      "Šta ima u frižideru?",
+      "Osmisli obrok od namirnice koju već imaš."
+    ]
+  },
+  {
+    "id": "grove-bag",
+    "icon": "bag",
+    "en": [
+      "Second outing",
+      "Use a bag you already own for one errand."
+    ],
+    "sr": [
+      "Torba za poneti",
+      "Ponesi svoju torbu u kupovinu."
+    ]
+  },
+  {
+    "id": "grove-light",
+    "icon": "light",
+    "en": [
+      "Last one out",
+      "Switch off an unneeded light when leaving a room."
+    ],
+    "sr": [
+      "Poslednji izlazi",
+      "Ugasi nepotrebno svetlo kad izađeš iz sobe."
+    ]
+  },
+  {
+    "id": "grove-plant",
+    "icon": "plant",
+    "en": [
+      "Root check",
+      "Check the soil of a plant and water only if needed."
+    ],
+    "sr": [
+      "Mali baštovan",
+      "Proveri zemlju u saksiji i zalij biljku samo ako je potrebno."
+    ]
+  }
+]

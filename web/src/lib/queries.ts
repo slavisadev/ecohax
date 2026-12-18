@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { get } from './api'
 import { useSession } from './session'
-import type { Asset, Category, Character, Profile, Progression, Quest, Unlock } from './types'
+import type { Asset, Category, Character, Grove, Profile, Progression, Quest, Unlock } from './types'
 
 export function useCategories() {
   return useQuery({ queryKey: ['categories'], queryFn: () => get<Category[]>('/categories'), staleTime: 30 * 60_000 })
@@ -41,6 +41,11 @@ export function useAssets() {
 
 export function useMyQuests(status = 'ACTIVE') {
   return useQuery({ queryKey: ['me', 'quests', status], queryFn: () => get<Quest[]>(`/me/challenges?status=${status}`) })
+}
+
+/** Under the 'me' key, so a completion refreshes it along with the quests. */
+export function useGrove(enabled = true) {
+  return useQuery({ queryKey: ['me', 'grove'], queryFn: () => get<Grove>('/me/grove'), enabled })
 }
 
 export function useUnreadCount() {

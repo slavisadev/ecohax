@@ -131,6 +131,10 @@ export type Completion = {
   award: AwardResult | null
 }
 
+/** The Creekside grove: six habits, each done once any of its quests has an approved completion. */
+export type GroveHabit = { key: string; challengeId: number | null; done: boolean }
+export type Grove = { count: number; habits: GroveHabit[] }
+
 export type CategoryProgress = {
   categoryId: number
   slug: string

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { CharacterPortrait } from '../components/Avatar'
 import { CategoryIcon, ChallengeCard, XpPill } from '../components/Challenge'
+import { Creekside } from '../components/Creekside'
 import { RewardModal } from '../components/RewardModal'
 import { ErrorBox, ProgressBar, Spinner, useToast } from '../components/ui'
 import { get } from '../lib/api'
@@ -55,6 +56,8 @@ export default function Home() {
       </section>
 
       <div className="flex flex-col gap-5 p-4">
+        <Creekside />
+
         <section>
           <div className="mb-2 flex items-baseline justify-between">
             <h2 className="m-0 text-lg">Daily quests</h2>

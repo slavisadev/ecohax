@@ -34,6 +34,12 @@ export default defineConfig({
             handler: 'StaleWhileRevalidate',
             options: { cacheName: 'fonts' },
           },
+          {
+            // Grove art and sounds are not precached; keep them once seen so the home screen works offline.
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/grove/'),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'grove' },
+          },
         ],
       },
     }),

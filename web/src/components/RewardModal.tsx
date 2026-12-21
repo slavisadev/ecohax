@@ -17,7 +17,7 @@ export function RewardModal({ award, onClose, onShare }: { award: AwardResult | 
     <Modal open onClose={onClose}>
       <div className="flex flex-col items-center gap-3 text-center">
         <div className="relative">
-          <img src={levelUp && tier ? tier.img : '/brand/emblem.png'} alt="" className="h-24 w-24 animate-[bounce_1s_ease-in-out_2]" />
+          <img src={levelUp && tier ? tier.img : '/landing/guest/trophy.webp'} alt="" className="h-24 w-24 object-contain animate-[bounce_1s_ease-in-out_2]" />
         </div>
         <p className="font-display text-2xl text-forest">{levelUp ? 'Level up!' : 'Quest complete!'}</p>
         <p className="rounded-full bg-gold px-4 py-1 font-sub text-xl font-extrabold text-charcoal">+{award.xp} XP</p>

@@ -35,8 +35,9 @@ export default defineConfig({
             options: { cacheName: 'fonts' },
           },
           {
-            // Grove and landing art and sounds are not precached; keep them once seen so the home screen works offline.
-            urlPattern: ({ url, sameOrigin }) => sameOrigin && (url.pathname.startsWith('/grove/') || url.pathname.startsWith('/landing/')),
+            // Grove, landing and hero art (WebP) and sounds are not precached; keep them once seen so the home screen works offline.
+            urlPattern: ({ url, sameOrigin }) =>
+              sameOrigin && (url.pathname.startsWith('/grove/') || url.pathname.startsWith('/landing/') || (url.pathname.startsWith('/brand/') && url.pathname.endsWith('.webp'))),
             handler: 'StaleWhileRevalidate',
             options: { cacheName: 'grove' },
           },

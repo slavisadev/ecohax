@@ -190,7 +190,7 @@ export function CharacterEditor() {
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-2 gap-3 p-4">
+      <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3">
         {options.map((u) => {
           const img = assetImage(u.asset.slot, u.asset.assetKey)
           const on = equipped === u.asset.assetKey

@@ -163,9 +163,9 @@ export default function GuestWelcome() {
           {open && (
             <ul className="glass m-0 flex list-none flex-col gap-4 p-5 text-sm text-white/85 sm:p-6">
               {[
-                ['/landing/scout.webp', 'A fresh account each time', 'Every entry makes a new guest. Nobody can sign in to it again, so open a new one whenever you want a clean start.'],
-                ['/landing/map.webp', 'Phone and desktop', 'Below 1024 px the game has a top bar and bottom tabs. From 1024 px up it has a sidebar and wider pages.'],
-                ['/landing/sapling.webp', 'Public and temporary', 'What a guest posts shows up in the community. Guest accounts are deleted after 14 days, so keep personal details out.'],
+                ['/landing/guest/wave.webp', 'A fresh account each time', 'Every entry makes a new guest. Nobody can sign in to it again, so open a new one whenever you want a clean start.'],
+                ['/landing/guest/map.webp', 'Phone and desktop', 'Below 1024 px the game has a top bar and bottom tabs. From 1024 px up it has a sidebar and wider pages.'],
+                ['/landing/guest/hourglass.webp', 'Public and temporary', 'What a guest posts shows up in the community. Guest accounts are deleted after 14 days, so keep personal details out.'],
               ].map(([img, title, text]) => (
                 <li key={title} className="flex items-center gap-4">
                   <img src={img} alt="" width={64} height={64} className="h-14 w-14 flex-none object-contain" />

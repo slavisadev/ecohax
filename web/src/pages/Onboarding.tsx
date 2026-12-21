@@ -149,20 +149,20 @@ export default function Onboarding() {
           <div className="flex justify-center">
             <CharacterPortrait character={{ archetype, equipment: { BACKGROUND: 'bg_nature', COMPANION: 'dog', FRAME: 'frame_wood' } }} size="lg" />
           </div>
-          <div className="-mx-5 mt-4 flex snap-x gap-2 overflow-x-auto px-5 pb-2">
+          <div className="mt-4 grid grid-cols-3 gap-2">
             {ARCHETYPES.map((a) => (
               <button
                 key={a.key}
                 onClick={() => setArchetype(a.key)}
                 aria-pressed={archetype === a.key}
-                className={`card flex w-28 shrink-0 snap-start flex-col items-center p-2 ${archetype === a.key ? 'border-forest ring-2 ring-forest' : ''}`}
+                className={`card flex flex-col items-center p-2 ${archetype === a.key ? 'border-forest ring-2 ring-forest' : ''}`}
               >
-                <img src={`/brand/characters/${a.key}.png`} alt="" className="h-20 object-contain" />
+                <img src={`/brand/characters/${a.key}.webp`} alt="" className="h-20 object-contain" />
                 <span className="font-sub text-xs font-extrabold">{a.name}</span>
               </button>
             ))}
           </div>
-          <p className="mt-1 text-center text-sm italic text-charcoal/70">{ARCHETYPES.find((a) => a.key === archetype)?.blurb}</p>
+          <p className="mt-2 text-center text-sm italic text-charcoal/70">{ARCHETYPES.find((a) => a.key === archetype)?.blurb}</p>
           <label className="label mt-4" htmlFor="char-name">
             Adventurer name
           </label>

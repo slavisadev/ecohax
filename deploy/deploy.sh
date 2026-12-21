@@ -2,6 +2,8 @@
 # Builds and deploys EcoQuest on this server: the API runs in Docker (api/compose.yaml) on 127.0.0.1:8080,
 # the web build goes to web/dist (served by nginx). Usage: deploy/deploy.sh
 set -euo pipefail
+# nginx reads web/dist as another user, so the build must not inherit a stricter umask from the caller.
+umask 022
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export PATH=/opt/node22/bin:$PATH
 

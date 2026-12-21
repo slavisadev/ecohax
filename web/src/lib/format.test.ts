@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { assetImage, isoDate, pct, tierFor } from './format'
+import { ARCHETYPES, assetImage, isoDate, pct, portraitImage, tierFor } from './format'
+
+// Paths of the hero art in public/, found at build time without loading the files.
+const ART = Object.keys(import.meta.glob('../../public/brand/{characters,portraits,companions}/*.webp', { query: '?url' }))
 
 describe('format helpers', () => {
   it('maps levels to the style guide tiers', () => {
@@ -8,10 +11,20 @@ describe('format helpers', () => {
     ])
   })
   it('maps asset keys to brand art', () => {
-    expect(assetImage('BACKGROUND', 'bg_water')).toBe('/brand/areas/water.png')
-    expect(assetImage('COMPANION', 'cat')).toBe('/brand/companions/cat.png')
-    expect(assetImage('BASE', 'nurturer')).toBe('/brand/characters/nurturer.png')
+    expect(assetImage('BACKGROUND', 'bg_water')).toBe('/brand/areas/water.webp')
+    expect(assetImage('COMPANION', 'cat')).toBe('/brand/companions/cat.webp')
+    expect(assetImage('BASE', 'nurturer')).toBe('/brand/characters/nurturer.webp')
     expect(assetImage('TITLE', 'title_eco_hero')).toBeNull()
+    expect(portraitImage('seed_courier')).toBe('/brand/portraits/seed_courier.webp')
+    expect(portraitImage(undefined)).toBeNull()
+  })
+  it('has art on disk for every hero, portrait and paired companion', () => {
+    expect(ARCHETYPES).toHaveLength(9)
+    for (const a of ARCHETYPES) {
+      for (const url of [assetImage('BASE', a.key), portraitImage(a.key), assetImage('COMPANION', a.companion)]) {
+        expect(ART, String(url)).toContain(`../../public${url}`)
+      }
+    }
   })
   it('clamps progress percentages', () => {
     expect(pct(75, 50, 100)).toBe(50)

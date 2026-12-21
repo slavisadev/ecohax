@@ -39,12 +39,17 @@ export const DIFFICULTY_LABEL: Record<string, string> = {
   EPIC: 'Epic',
 }
 
+/** The heroes a player can pick, each with the companion the artwork pairs it with. Same keys as the BASE rows of avatar_assets. */
 export const ARCHETYPES = [
-  { key: 'explorer', name: 'The Explorer', blurb: 'Curious and open to new experiences.' },
-  { key: 'guardian', name: 'The Guardian', blurb: 'Protects what matters.' },
-  { key: 'innovator', name: 'The Innovator', blurb: 'Finds creative solutions.' },
-  { key: 'nurturer', name: 'The Nurturer', blurb: 'Cares for people, animals and nature.' },
-  { key: 'pathfinder', name: 'The Pathfinder', blurb: 'Seeks deeper change.' },
+  { key: 'explorer', name: 'The Explorer', blurb: 'Curious and open to new experiences.', companion: 'dog' },
+  { key: 'guardian', name: 'The Guardian', blurb: 'Protects what matters.', companion: 'cat' },
+  { key: 'innovator', name: 'The Innovator', blurb: 'Finds creative solutions.', companion: 'bird' },
+  { key: 'nurturer', name: 'The Nurturer', blurb: 'Cares for people, animals and nature.', companion: 'rabbit' },
+  { key: 'pathfinder', name: 'The Pathfinder', blurb: 'Seeks deeper change.', companion: 'turtle' },
+  { key: 'riverkeeper', name: 'The Riverkeeper', blurb: 'Keeps every drop where it belongs.', companion: 'otter' },
+  { key: 'apiarist', name: 'The Apiarist', blurb: 'Grows food and looks after the pollinators.', companion: 'hedgehog' },
+  { key: 'mender', name: 'The Mender', blurb: 'Repairs first, replaces last.', companion: 'owl' },
+  { key: 'seed_courier', name: 'The Seed Courier', blurb: 'Travels light and leaves green behind.', companion: 'squirrel' },
 ]
 
 export const REACTIONS: { type: string; emoji: string; label: string }[] = [
@@ -64,20 +69,23 @@ export const TOPIC_KINDS: Record<string, string> = {
 
 export const categoryIcon = (icon: string) => `/brand/icons/${icon}.png`
 
-/** Asset keys map to the art cropped from the style guide. */
+/** Asset keys map to the art in public/brand. Heroes and companions are cut out, areas are full scenes. */
 export function assetImage(slot: string, key: string | undefined): string | null {
   if (!key) return null
   switch (slot) {
     case 'BASE':
-      return `/brand/characters/${key}.png`
+      return `/brand/characters/${key}.webp`
     case 'BACKGROUND':
-      return `/brand/areas/${key.replace(/^bg_/, '')}.png`
+      return `/brand/areas/${key.replace(/^bg_/, '')}.webp`
     case 'COMPANION':
-      return `/brand/companions/${key}.png`
+      return `/brand/companions/${key}.webp`
     default:
       return null
   }
 }
+
+/** Head-and-shoulders crop of a hero, for round avatars. */
+export const portraitImage = (archetype: string | undefined): string | null => (archetype ? `/brand/portraits/${archetype}.webp` : null)
 
 export const FRAME_STYLE: Record<string, string> = {
   frame_wood: 'ring-4 ring-[#8d6e63]',

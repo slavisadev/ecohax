@@ -25,7 +25,6 @@ const DEMO_NOTE = [
 ]
 const YEAR = new Date().getFullYear()
 const MEDAL_NAME = { bronze: 'Acorn medal', silver: 'Oak leaf medal', gold: 'Tree medal' }
-const COMPANIONS = ['bird', 'cat', 'dog', 'rabbit', 'turtle']
 const BADGES = ['first_step', 'week_streak', 'water_saver', 'low_waste', 'plant_powered', 'nature_lover', 'community_hero', 'climate_champion']
 
 /** The public front page. */
@@ -245,14 +244,14 @@ function SkillPaths() {
 
 function Heroes() {
   return (
-    <Section dark eyebrow="Your hero" title="Pick who you play as." intro="Five heroes, five companions. Your hero levels up with you and gets a new look as you earn areas, frames and titles.">
+    <Section dark eyebrow="Your hero" title="Pick who you play as." intro="Nine heroes, nine companions. Your hero levels up with you and gets a new look as you earn areas, frames and titles.">
       <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-3 lg:grid-cols-5">
-        {ARCHETYPES.map((a, i) => (
+        {ARCHETYPES.map((a) => (
           <li key={a.key} className="rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.09] to-white/[0.02] p-4 text-center transition hover:border-lime/50">
-            <img src={`/brand/characters/${a.key}.png`} alt="" loading="lazy" className="mx-auto h-44 object-contain drop-shadow-xl" />
+            <img src={`/brand/characters/${a.key}.webp`} alt="" loading="lazy" className="mx-auto h-44 object-contain drop-shadow-xl" />
             <h3 className="m-0 mt-3 text-lg">{a.name}</h3>
             <p className="mt-1 text-sm text-white/70">{a.blurb}</p>
-            <img src={`/brand/companions/${COMPANIONS[i]}.png`} alt="" loading="lazy" width={44} height={44} className="mx-auto mt-3 h-11 w-11 rounded-full bg-white/10 object-contain p-1" />
+            <img src={`/brand/companions/${a.companion}.webp`} alt="" loading="lazy" width={44} height={44} className="mx-auto mt-3 h-11 w-11 rounded-full bg-white/10 object-contain p-1" />
           </li>
         ))}
       </ul>

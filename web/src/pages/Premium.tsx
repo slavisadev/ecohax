@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { ErrorBox, Modal, PageHeader, Spinner, useToast } from '../components/ui'
 import { post } from '../lib/api'
-import { useBillingPlans, useMyBilling, type BillingPlan, type MyBilling } from '../lib/queries'
+import { useBillingPlans, useMyBilling, useProfile, type BillingPlan, type MyBilling } from '../lib/queries'
 
 const money = (cents: number, currency: string) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency, minimumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100)
@@ -19,10 +19,18 @@ function isPayPalUrl(url: string): boolean {
   }
 }
 
+/** The plans as a guest of the preview sees them while payments are closed. Same as the server's billing_plans. */
+const PREVIEW_PLANS: BillingPlan[] = [
+  { slug: 'sprout', name: 'Sprout', priceCents: 300, currency: 'USD', interval: 'month' },
+  { slug: 'grove', name: 'Grove', priceCents: 500, currency: 'USD', interval: 'month' },
+  { slug: 'canopy', name: 'Canopy', priceCents: 1000, currency: 'USD', interval: 'month' },
+]
+
 /** Premium: a monthly subscription paid through PayPal. */
 export default function Premium() {
   const plans = useBillingPlans()
   const mine = useMyBilling()
+  const profile = useProfile()
   const qc = useQueryClient()
   const toast = useToast()
   const [params, setParams] = useSearchParams()
@@ -69,6 +77,9 @@ export default function Premium() {
   const sub = mine.data?.subscription ?? null
   const premium = mine.data?.premium ?? false
   const live = sub && (sub.status === 'ACTIVE' || sub.status === 'SUSPENDED' || (sub.status === 'CANCELLED' && premium))
+  // Payments closed: a guest of the preview still sees the plans, with buttons that do nothing.
+  const preview = !plans.data?.enabled && !!profile.data?.guest
+  const offered = plans.data?.enabled ? plans.data.plans : preview ? PREVIEW_PLANS : null
 
   return (
     <div>
@@ -110,7 +121,7 @@ export default function Premium() {
           </section>
         ) : null}
 
-        {!plans.data?.enabled ? (
+        {!offered ? (
           !live && <p className="card p-5 text-sm text-charcoal/75">Premium is not open yet.</p>
         ) : (
           (!live || sub?.status === 'CANCELLED') && (
@@ -119,15 +130,20 @@ export default function Premium() {
                 Pick a plan
               </h2>
               <p className="mb-3 text-sm text-charcoal/70">All three plans give the same Premium. Choose the amount that suits you. Billed monthly through PayPal, cancel any time.</p>
+              {preview && (
+                <p className="mb-3 rounded-xl border border-gold/60 bg-gold/15 p-3 text-sm" role="note">
+                  Guest preview: payments are not open yet, so these buttons do nothing.
+                </p>
+              )}
               <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-3">
-                {plans.data.plans.map((p: BillingPlan) => (
+                {offered.map((p: BillingPlan) => (
                   <li key={p.slug} className="card flex flex-col items-start gap-1 p-5">
                     <h3 className="m-0 text-lg">{p.name}</h3>
                     <p className="m-0 font-sub text-4xl font-extrabold tracking-tight">
                       {money(p.priceCents, p.currency)}
                       <span className="text-base font-bold text-charcoal/60"> / month</span>
                     </p>
-                    <button className="btn-primary mt-3 w-full" disabled={subscribe.isPending} onClick={() => subscribe.mutate(p.slug)}>
+                    <button className="btn-primary mt-3 w-full" disabled={preview || subscribe.isPending} onClick={() => subscribe.mutate(p.slug)}>
                       {subscribe.isPending && subscribe.variables === p.slug ? 'Opening PayPal…' : 'Subscribe with PayPal'}
                     </button>
                   </li>

@@ -14,6 +14,7 @@ const NAV = [
 ]
 const BELL = 'M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0'
 const SPARK = 'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z'
+const COMPASS = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z'
 const SHIELD = 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'
 
 export function Icon({ d, className = 'h-6 w-6' }: { d: string; className?: string }) {
@@ -49,6 +50,9 @@ export function AppShell() {
         ? 'max-w-3xl'
         : 'max-w-4xl'
   const unreadLabel = unread.data ? (unread.data > 99 ? '99+' : unread.data) : null
+  // A guest of the preview gets a way back to the map of screens, and sees Premium even while payments are closed.
+  const guest = !!profile.data?.guest
+  const premiumLink = billing.data?.enabled || guest
 
   return (
     <div className="min-h-svh bg-parchment lg:pl-64">
@@ -68,11 +72,17 @@ export function AppShell() {
             Notifications
             {unreadLabel && <span className="ml-auto min-w-6 rounded-full bg-gold px-1.5 text-center text-xs font-bold text-charcoal">{unreadLabel}</span>}
           </NavLink>
-          {billing.data?.enabled && (
+          {premiumLink && (
             <NavLink to="/premium" className={sideLink}>
               <Icon d={SPARK} className="h-5 w-5" />
               Premium
             </NavLink>
+          )}
+          {guest && (
+            <Link to="/guest-welcome" className="mt-2 flex items-center gap-3 rounded-xl border border-lime/40 px-3 py-2.5 font-sub font-bold text-lime transition hover:bg-white/10">
+              <Icon d={COMPASS} className="h-5 w-5" />
+              Guest preview
+            </Link>
           )}
           {isModerator(user) && (
             <NavLink to="/admin" className={sideLink}>
@@ -90,7 +100,12 @@ export function AppShell() {
           <Logo tone="dark" size="sm" />
         </Link>
         <span className="flex-1" />
-        {billing.data?.enabled && (
+        {guest && (
+          <Link to="/guest-welcome" className="rounded-full border border-lime/40 px-2.5 py-1 font-sub text-sm font-bold text-lime hover:bg-white/10">
+            All screens
+          </Link>
+        )}
+        {premiumLink && (
           <Link to="/premium" className="rounded-full px-2.5 py-1 font-sub text-sm font-bold text-lime hover:bg-white/10">
             Premium
           </Link>

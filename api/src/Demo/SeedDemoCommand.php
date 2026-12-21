@@ -6,6 +6,7 @@ use App\Catalog\CatalogService;
 use App\Character\CharacterService;
 use App\Progression\Levels;
 use App\Progression\ProgressionService;
+use App\Shared\AccountPurge;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
@@ -46,7 +47,7 @@ final class SeedDemoCommand
     private array $stepRows = [];
     private array $ucPool = [];
 
-    public function __construct(private readonly Connection $db, private readonly CatalogService $catalog)
+    public function __construct(private readonly Connection $db, private readonly CatalogService $catalog, private readonly AccountPurge $accounts)
     {
     }
 
@@ -59,7 +60,7 @@ final class SeedDemoCommand
     ): int {
         ini_set('memory_limit', '1536M');
         if ($purge) {
-            $this->db->transactional(fn () => $this->purge($io));
+            $this->purge($io);
 
             return Command::SUCCESS;
         }
@@ -700,41 +701,7 @@ final class SeedDemoCommand
 
     private function purge(SymfonyStyle $io): void
     {
-        $demo = "(select id from users where email like '%@".self::DOMAIN."')";
-        $posts = "(select id from posts where author_id in $demo)";
-        $topics = "(select id from discussion_topics where author_id in $demo)";
-        $completions = "(select id from challenge_completions where user_id in $demo)";
-        $count = (int) $this->db->fetchOne("select count(*) from $demo d");
-        $statements = [
-            "delete from notifications where user_id in $demo",
-            "delete from reactions where user_id in $demo or (target_type = 'POST' and target_id in $posts)",
-            "delete from comments where author_id in $demo or post_id in $posts",
-            "delete from discussion_replies where author_id in $demo or topic_id in $topics",
-            "delete from discussion_topics where author_id in $demo",
-            "delete from reports where reporter_id in $demo",
-            "delete from posts where author_id in $demo",
-            "delete from journals where owner_id in $demo",
-            'alter table xp_transactions disable trigger xp_transactions_no_update',
-            "delete from xp_transactions where user_id in $demo",
-            'alter table xp_transactions enable trigger xp_transactions_no_update',
-            "delete from challenge_reviews where completion_id in $completions",
-            "delete from challenge_completions where user_id in $demo",
-            "delete from user_challenges where user_id in $demo",
-            "delete from user_category_progress where user_id in $demo",
-            "delete from user_stats where user_id in $demo",
-            "delete from user_achievements where user_id in $demo",
-            "delete from user_unlocks where user_id in $demo",
-            "delete from characters where user_id in $demo",
-            "delete from follows where follower_id in $demo or followed_id in $demo",
-            "delete from user_blocks where blocker_id in $demo or blocked_id in $demo",
-            "delete from media where owner_id in $demo",
-            "delete from audit_events where actor_id in $demo",
-            "delete from user_profiles where user_id in $demo",
-            "delete from users where id in $demo",
-        ];
-        foreach ($statements as $sql) {
-            $this->db->executeStatement($sql);
-        }
+        $count = $this->accounts->purge('email like ?', ['%@'.self::DOMAIN]);
         $io->success("Removed $count demo players and everything they created.");
     }
 

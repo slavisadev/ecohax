@@ -4,6 +4,7 @@ import { GoogleRegister, Login, Register } from './pages/Auth'
 import Badges from './pages/Badges'
 import ChallengeDetail from './pages/ChallengeDetail'
 import Community, { NewTopic, PostDetail, TopicPage } from './pages/Community'
+import GuestWelcome from './pages/GuestWelcome'
 import Home from './pages/Home'
 import { Welcome } from './pages/Landing'
 import Notifications from './pages/Notifications'
@@ -23,6 +24,7 @@ export default function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/register/google" element={<GoogleRegister />} />
         <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/guest-welcome" element={<GuestWelcome />} />
       </Route>
       <Route element={<AppShell />}>
         <Route index element={<Home />} />

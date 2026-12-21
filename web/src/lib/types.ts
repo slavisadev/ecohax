@@ -19,6 +19,8 @@ export type Profile = {
   role: Role
   hasPassword?: boolean
   premium?: boolean
+  /** A throwaway account of the guest preview. */
+  guest?: boolean
 }
 
 export type Branch = { id: number; slug: string; name: string; description: string; sortOrder: number }

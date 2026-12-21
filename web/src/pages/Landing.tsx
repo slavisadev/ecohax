@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link, Navigate } from 'react-router'
+import { Link, Navigate, useSearchParams } from 'react-router'
 import { Logo } from '../components/Logo'
 import { get } from '../lib/api'
 import { ARCHETYPES, TIERS, categoryIcon } from '../lib/format'
@@ -31,7 +31,9 @@ const BADGES = ['first_step', 'week_streak', 'water_saver', 'low_waste', 'plant_
 /** The public front page. */
 export function Welcome() {
   const { user } = useSession()
-  if (user) return <Navigate to="/" replace />
+  // The guest preview links here with ?preview, so a signed-in guest can see the page too.
+  const [params] = useSearchParams()
+  if (user && !params.has('preview')) return <Navigate to="/" replace />
   return (
     <div className="bg-parchment text-charcoal">
       <Hero />

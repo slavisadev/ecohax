@@ -194,6 +194,8 @@ export function Register() {
 }
 
 type PendingGoogle = { email: string; suggestedUsername: string; displayName: string | null }
+/** What the guest preview shows on this page (/register/google?preview), where no Google sign-in is under way. */
+const SAMPLE_GOOGLE: PendingGoogle = { email: 'sam.rivers@example.com', suggestedUsername: 'sam_rivers', displayName: 'Sam Rivers' }
 
 /** Last step for a first-time Google sign-in: pick a username and confirm the age rule. */
 export function GoogleRegister() {
@@ -206,14 +208,21 @@ export function GoogleRegister() {
   const [busy, setBusy] = useState(false)
   const reset = useResetSession()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
 
   if (pending.isPending) return <Spinner />
-  if (pending.error) return <Navigate to="/login" replace />
-  const name = username ?? pending.data.suggestedUsername
-  const shown = displayName ?? pending.data.displayName ?? ''
+  const sample = !!pending.error && params.has('preview')
+  if (pending.error && !sample) return <Navigate to="/login" replace />
+  const google = pending.data ?? SAMPLE_GOOGLE
+  const name = username ?? google.suggestedUsername
+  const shown = displayName ?? google.displayName ?? ''
 
   async function submit(e: FormEvent) {
     e.preventDefault()
+    if (sample) {
+      setError('This is a preview with sample data. Nothing was sent.')
+      return
+    }
     setBusy(true)
     setError(null)
     setErrors({})
@@ -235,7 +244,7 @@ export function GoogleRegister() {
   }
 
   return (
-    <AuthFrame title="Almost there" intro={`Signing up with Google as ${pending.data.email}.`}>
+    <AuthFrame title="Almost there" intro={`Signing up with Google as ${google.email}.`}>
       <form onSubmit={submit} className="flex flex-col gap-4">
         <div>
           <label className="label" htmlFor="username">

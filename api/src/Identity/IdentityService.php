@@ -21,6 +21,9 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  */
 final class IdentityService
 {
+    /** Email domain of the throwaway accounts of the guest preview. */
+    public const string GUEST_DOMAIN = 'guest.ecohax.invalid';
+
     public function __construct(
         private readonly Connection $db,
         private readonly PasswordHasherFactoryInterface $hashers,
@@ -42,6 +45,14 @@ final class IdentityService
         }
 
         return $this->create($email, $username, self::unusablePassword(), $sub, $displayName, $timezone);
+    }
+
+    /** Creates a throwaway account for the guest preview. It has no password, so nobody can sign in to it again. */
+    public function registerGuest(?string $timezone): AuthUser
+    {
+        $token = bin2hex(random_bytes(5));
+
+        return $this->create('guest-'.$token.'@'.self::GUEST_DOMAIN, 'guest_'.$token, self::unusablePassword(), null, 'Guest '.strtoupper(substr($token, 0, 4)), $timezone);
     }
 
     private function create(string $email, string $username, string $passwordHash, ?string $googleSub, ?string $displayName, ?string $timezone): AuthUser

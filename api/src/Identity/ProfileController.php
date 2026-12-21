@@ -105,6 +105,7 @@ final class ProfileController
             'role' => $r['role'],
             'premium' => $this->billing->isPremium($userId),
             'hasPassword' => !str_starts_with($r['password_hash'], '!'),
+            'guest' => str_ends_with($r['email'], '@'.IdentityService::GUEST_DOMAIN),
         ];
     }
 }

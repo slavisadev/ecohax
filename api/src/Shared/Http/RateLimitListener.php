@@ -22,6 +22,7 @@ final class RateLimitListener
         ['POST', '/api/v1/auth/register', null, 5, '1 hour'],
         ['GET', '/api/v1/auth/google', null, 30, '5 minutes'],
         ['POST', '/api/v1/auth/google/complete', null, 10, '1 hour'],
+        ['POST', '/api/v1/auth/guest', null, 20, '1 hour'],
         ['POST', '/api/v1/me/challenges', '/completions', 30, '10 minutes'],
         ['POST', '/api/v1/media/upload-intents', null, 30, '1 hour'],
         ['POST', '/api/v1/posts', null, 40, '1 hour'],

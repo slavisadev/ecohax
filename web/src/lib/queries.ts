@@ -96,3 +96,12 @@ export function useAuthProviders() {
     staleTime: 10 * 60_000,
   })
 }
+
+/** Whether the guest preview (/guest-welcome) is open on this server. */
+export function useGuestAccess() {
+  return useQuery({
+    queryKey: ['auth', 'guest'],
+    queryFn: () => get<{ enabled: boolean }>('/auth/guest').catch(() => ({ enabled: false })),
+    staleTime: 10 * 60_000,
+  })
+}

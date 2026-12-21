@@ -66,12 +66,21 @@ The full plan was in `/root/.claude/plans/abstract-swinging-hummingbird.md`. Tha
   - Google keys: the owner supplied a client id and secret on 2026-12-21; they are in `/etc/ecoquest/api.env` only. The button is live, Google accepts the client id and the return address `https://ecohax.com/api/v1/auth/google/callback`. A full sign-in with a real Google account has not been done by anyone yet.
   - PayPal: no keys yet, so `GET /api/v1/billing/plans` answers `{"enabled":false,"plans":[]}` and Premium is hidden.
 
+- [x] 2026-12-21 Guest preview for designers at `/guest-welcome` (temporary; live, switched on in production)
+  - Switch: `GUEST_ACCESS` (0 by default, 1 in `/etc/ecoquest/api.env`). `GET /api/v1/auth/guest` says whether it is open. `POST /api/v1/auth/guest {played?, timezone?}` answers 404 when closed; when open it creates a throwaway account (`guest_<10 hex>`, `guest-…@guest.ecohax.invalid`, no usable password, role USER) and signs it in. Limits: 20 entries per hour per address, 300 guest accounts a day.
+  - `played: true` skips onboarding and plays the account in through the real `QuestService` (4 quests done, 35 XP, grove 3 of 6, 2 quests running, 2 logged trips on a weekly quest). `played: false` is a new player's first run, onboarding included. `GET /me/profile` has `guest: true` for these accounts.
+  - Page `web/src/pages/GuestWelcome.tsx` (not indexed by search engines): two ways in, then a map of every player screen with a live link (31 links). `/welcome?preview` and `/register/google?preview` open for a signed-in player; the Google step shows sample data and sends nothing. `/premium` shows the three plans to a guest with the buttons off while PayPal is closed. Inside the game a guest has a "Guest preview" link (sidebar) or "All screens" (phone top bar) back to the map.
+  - Not in the preview, on purpose: admin and moderation pages. A guest is an ordinary player and gets 403 there; those pages show real accounts and can delete things, and the link is public.
+  - Clean-up: `php bin/console app:guests:purge [--older-than-days=N]` hard-deletes guests with everything they made (shared `App\Shared\AccountPurge`, also used by `app:demo:seed --purge`; other players' replies to a guest's comment stay and become top-level; accounts holding a subscription row are skipped). The cron container runs it every hour with `--older-than-days=14`.
+  - Also: the cron container's inherited web health check is disabled in `compose.yaml` (it made `api-cron-1` show "unhealthy"). `phpunit.dist.xml` pins `PUBLIC_URL` to `http://localhost`, because the documented test command passes the production env file and two billing tests compared against that address.
+  - Tests: `api/tests/Guest/GuestPreviewTest.php` (7), `web/src/pages/GuestWelcome.test.tsx` (5). Totals: PHPUnit 80, Vitest 40. Live walk-through on ecohax.com at 1440 and 390 px passed (both ways in, all 31 links open, admin API 403, leave); the four test guests were purged.
+
 - [x] admin account deletion: `DELETE /api/v1/admin/users/{id}` (not self, not admins) + Delete button on /admin/users
 - [x] `slavisa` (slavisadev@gmail.com) promoted to ADMIN on 2026-10-16
 
 ## Open items / next steps
 - The `ECOSESSION` cookie is sent without the `Secure` flag in production. `cookie_secure: '%env(bool:COOKIE_SECURE)%'` in `api/config/packages/framework.yaml` is resolved when the image is built, where `.env` says `COOKIE_SECURE=0`, so the value in `/etc/ecoquest/api.env` has no effect on the session cookie (the XSRF-TOKEN cookie reads the variable at run time and is `Secure`). Fix: `cookie_secure: auto`, then `deploy/deploy.sh`. HSTS on both sites limits the exposure. Found on 2026-12-17, not fixed yet.
-- The repository has no remote. The only copy is on this server.
+- Remote since 2026-12-21: `origin` = `git@github-ecoquest:slavisadev/ecohax.git` (public repository on GitHub, deploy key `~/.ssh/ecoquest_deploy`). `main` tracks `origin/main`. The repository is public, so no secret may ever be committed.
 - Grove follow-ups from the design pack, not built: pin one habit with an optional reminder, a shared community goal (stream clean-up), and a rollout flag with usage events to judge whether the grove helps. Also open: whether to add two small daily quests that match the pack's bag and plant habits exactly (see the loose matches above).
 - Seen while testing the grove, not changed: (1) `/register` and `/login` do not fetch the session first, so a visitor who opens one of them directly has no XSRF cookie and the first submit answers 403 "Your session expired, please reload the page"; the second submit works. (2) `RateLimitListener` runs before the firewall (priority 9), so `clientKey()` never sees the signed-in user and every limit is per IP, not per account.
 - Delete leftover test accounts `u415` and `u26045` (ids 1, 2) from /admin/users. The user is doing this in the UI; the classifier blocks credential reads, so don't try password resets.
@@ -84,7 +93,7 @@ The full plan was in `/root/.claude/plans/abstract-swinging-hummingbird.md`. Tha
   5. Admin CRUD for avatar assets and achievements (plan item; only challenges have an editor).
   6. React component tests for the existing screens (only the grove card has them, next to the api/format unit tests).
 - Before taking real payments: terms, privacy policy and refund pages with a contact address; decide what Premium gives beyond the profile mark.
-- `api-cron-1` shows "unhealthy" in `docker ps` (seen 2026-12-21, not looked into).
+- Close the guest preview when the designers are done: `GUEST_ACCESS=0` in `/etc/ecoquest/api.env`, `cd api && docker compose up -d`, then `docker compose exec -T api php bin/console app:guests:purge`.
 - Deferred/optional: offline log queue, push/email reminders, more seed content, higher-res art.
 - The spec PDF can't be read without poppler-utils/pypdf (not installed); the plan file summarises it.
 

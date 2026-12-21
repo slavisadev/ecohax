@@ -16,6 +16,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
 final class TransactionListener
 {
     private bool $open = false;
+    /** Transactions that were already open when the request began (a test wraps each case in one). */
+    private int $outer = 0;
 
     public function __construct(private readonly Connection $db)
     {
@@ -25,6 +27,7 @@ final class TransactionListener
     public function begin(ControllerEvent $event): void
     {
         if ($event->isMainRequest() && !$event->getRequest()->isMethodSafe() && !$this->open) {
+            $this->outer = $this->db->getTransactionNestingLevel();
             $this->db->beginTransaction();
             $this->open = true;
         }
@@ -50,7 +53,7 @@ final class TransactionListener
             return;
         }
         $this->open = false;
-        while ($this->db->isTransactionActive()) {
+        while ($this->db->getTransactionNestingLevel() > $this->outer) {
             $commit ? $this->db->commit() : $this->db->rollBack();
         }
     }

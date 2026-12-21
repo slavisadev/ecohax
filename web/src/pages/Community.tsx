@@ -36,7 +36,7 @@ export default function Community() {
           />
         </div>
       </PageHeader>
-      <div className="flex gap-2 overflow-x-auto px-4 pt-3">
+      <div className="flex gap-2 overflow-x-auto px-4 pt-3 lg:flex-wrap">
         <button className={!category ? 'chip-active' : 'chip'} onClick={() => setParam('category', '')}>
           All
         </button>
@@ -140,7 +140,7 @@ function Discussions({ category }: { category: string }) {
 
   return (
     <div className="flex flex-col gap-3 p-4">
-      <div className="flex items-center gap-2 overflow-x-auto">
+      <div className="flex items-center gap-2 overflow-x-auto lg:flex-wrap">
         <button className={!kind ? 'chip-active' : 'chip'} onClick={() => setKind('')}>
           Any
         </button>

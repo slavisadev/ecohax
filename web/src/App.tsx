@@ -1,15 +1,17 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { AppShell, PlainShell } from './components/Layout'
-import { Login, Register, Welcome } from './pages/Auth'
+import { GoogleRegister, Login, Register } from './pages/Auth'
 import Badges from './pages/Badges'
 import ChallengeDetail from './pages/ChallengeDetail'
 import Community, { NewTopic, PostDetail, TopicPage } from './pages/Community'
 import Home from './pages/Home'
+import { Welcome } from './pages/Landing'
 import Notifications from './pages/Notifications'
 import Onboarding from './pages/Onboarding'
+import Premium from './pages/Premium'
 import MyProfile, { CharacterEditor, History, JournalPage, MyJournals, Settings, UserProfile } from './pages/Profile'
 import Quests from './pages/Quests'
-import { ActionLog, AdminShell, ReportQueue, ReviewQueue, UserAdmin } from './pages/admin/Admin'
+import { ActionLog, AdminShell, ReportQueue, ReviewQueue, SubscriptionAdmin, UserAdmin } from './pages/admin/Admin'
 import { ChallengeEditor, ChallengeList } from './pages/admin/ChallengeAdmin'
 
 export default function App() {
@@ -19,6 +21,7 @@ export default function App() {
         <Route path="/welcome" element={<Welcome />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/register/google" element={<GoogleRegister />} />
         <Route path="/onboarding" element={<Onboarding />} />
       </Route>
       <Route element={<AppShell />}>
@@ -38,6 +41,7 @@ export default function App() {
         <Route path="profile/settings" element={<Settings />} />
         <Route path="profile/journals" element={<MyJournals />} />
         <Route path="notifications" element={<Notifications />} />
+        <Route path="premium" element={<Premium />} />
         <Route path="admin" element={<AdminShell />}>
           <Route index element={<Navigate to="reviews" replace />} />
           <Route path="reviews" element={<ReviewQueue />} />
@@ -46,6 +50,7 @@ export default function App() {
           <Route path="challenges" element={<ChallengeList />} />
           <Route path="challenges/:id" element={<ChallengeEditor />} />
           <Route path="users" element={<UserAdmin />} />
+          <Route path="subscriptions" element={<SubscriptionAdmin />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

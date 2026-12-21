@@ -2,6 +2,7 @@
 
 namespace App\Community;
 
+use App\Billing\BillingService;
 use App\Catalog\CatalogService;
 use App\Events\CommentCreated;
 use App\Events\Followed;
@@ -33,6 +34,7 @@ final class CommunityService
         private readonly CatalogService $catalog,
         private readonly ProgressionService $progression,
         private readonly EventDispatcherInterface $events,
+        private readonly BillingService $billing,
     ) {
     }
 
@@ -400,6 +402,7 @@ final class CommunityService
             'user' => $this->authors->of([$uid])[$uid],
             'bio' => $restricted || false === $bio ? null : $bio,
             'restricted' => $restricted,
+            'premium' => $this->billing->isPremium($uid),
             'progression' => $restricted ? null : $this->progression->view($uid),
             'showcase' => $this->progression->showcase($uid),
             'followers' => (int) $this->db->fetchOne('select count(*) from follows where followed_id = ?', [$uid]),

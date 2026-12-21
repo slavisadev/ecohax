@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ecohax">
+  <defs>
+    <linearGradient id="g" x1="14" y1="50" x2="52" y2="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3fc66b"/>
+      <stop offset="1" stop-color="#c8f560"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#0b1f14"/>
+  <path d="M13 51C13 27 29 12 52 12c0 23-15 39-39 39Z" fill="url(#g)"/>
+  <path d="M38 17 23 36h8l-4 13 16-20h-8Z" fill="#0b1f14"/>
+</svg>

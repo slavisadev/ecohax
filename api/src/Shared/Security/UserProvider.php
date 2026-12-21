@@ -21,7 +21,7 @@ final class UserProvider implements UserProviderInterface, PasswordUpgraderInter
     public function loadUserByIdentifier(string $identifier): AuthUser
     {
         $row = $this->db->fetchAssociative(
-            "select id, username, role, status, password_hash from users
+            "select id, username, role, status, password_hash, auth_epoch from users
              where (lower(email) = lower(:l) or lower(username) = lower(:l)) and status <> 'DELETED'",
             ['l' => trim($identifier)],
         );
@@ -35,7 +35,7 @@ final class UserProvider implements UserProviderInterface, PasswordUpgraderInter
         if (!$user instanceof AuthUser) {
             throw new UnsupportedUserException();
         }
-        $row = $this->db->fetchAssociative('select id, username, role, status, password_hash from users where id = ?', [$user->id]);
+        $row = $this->db->fetchAssociative('select id, username, role, status, password_hash, auth_epoch from users where id = ?', [$user->id]);
         if (!$row || 'ACTIVE' !== $row['status']) {
             throw new UserNotFoundException();
         }
@@ -57,6 +57,7 @@ final class UserProvider implements UserProviderInterface, PasswordUpgraderInter
 
     public static function toUser(array $row): AuthUser
     {
-        return new AuthUser((int) $row['id'], $row['username'], $row['role'], 'ACTIVE' === $row['status'], $row['password_hash'] ?? null);
+        return new AuthUser((int) $row['id'], $row['username'], $row['role'], 'ACTIVE' === $row['status'], $row['password_hash'] ?? null,
+            (int) ($row['auth_epoch'] ?? 0));
     }
 }

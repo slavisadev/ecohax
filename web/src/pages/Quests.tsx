@@ -82,7 +82,7 @@ function Explore() {
         </div>
       )}
 
-      <div className="flex gap-2 overflow-x-auto">
+      <div className="flex gap-2 overflow-x-auto lg:flex-wrap">
         {(['', 'DAILY', 'WEEKLY', 'ONE_TIME', 'MILESTONE', 'LEARNING', 'PROJECT'] as const).map((t) => (
           <button key={t} className={type === t ? 'chip-active' : 'chip'} onClick={() => setType(t)}>
             {t ? TYPE_LABEL[t] : 'All types'}

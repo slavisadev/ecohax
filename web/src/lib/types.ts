@@ -17,6 +17,8 @@ export type Profile = {
   starterCategories: string[]
   onboarded: boolean
   role: Role
+  hasPassword?: boolean
+  premium?: boolean
 }
 
 export type Branch = { id: number; slug: string; name: string; description: string; sortOrder: number }
@@ -234,6 +236,7 @@ export type PublicProfile = {
   user: Author
   bio: string | null
   restricted: boolean
+  premium?: boolean
   progression: Progression | null
   showcase: Achievement[]
   followers: number
@@ -319,4 +322,20 @@ export type AdminUser = {
   role: Role
   status: string
   createdAt: string
+}
+
+export type AdminSubscription = {
+  id: number
+  userId: number
+  username: string
+  plan: string
+  env: 'sandbox' | 'live'
+  paypalSubscriptionId: string
+  status: 'APPROVAL_PENDING' | 'ACTIVE' | 'SUSPENDED' | 'CANCELLED' | 'EXPIRED'
+  startedAt: string | null
+  currentPeriodEnd: string | null
+  cancelledAt: string | null
+  createdAt: string
+  totalPaidCents: number
+  currency: string
 }

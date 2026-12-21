@@ -17,6 +17,9 @@ final class CsrfListener
 {
     private const string COOKIE = 'XSRF-TOKEN';
 
+    /** Called by PayPal's servers, which have no cookie. The handler checks PayPal's signature instead. */
+    private const string PAYPAL_WEBHOOK = '/api/v1/billing/paypal/webhook';
+
     public function __construct(#[Autowire('%env(bool:COOKIE_SECURE)%')] private readonly bool $secure)
     {
     }
@@ -26,7 +29,8 @@ final class CsrfListener
     public function check(RequestEvent $event): void
     {
         $request = $event->getRequest();
-        if (!$event->isMainRequest() || $request->isMethodSafe() || !str_starts_with($request->getPathInfo(), '/api/')) {
+        if (!$event->isMainRequest() || $request->isMethodSafe() || !str_starts_with($request->getPathInfo(), '/api/')
+            || self::PAYPAL_WEBHOOK === $request->getPathInfo()) {
             return;
         }
         $cookie = (string) $request->cookies->get(self::COOKIE, '');
@@ -40,7 +44,8 @@ final class CsrfListener
     public function issue(ResponseEvent $event): void
     {
         $request = $event->getRequest();
-        if (!$event->isMainRequest() || !str_starts_with($request->getPathInfo(), '/api/') || $request->cookies->has(self::COOKIE)) {
+        if (!$event->isMainRequest() || !str_starts_with($request->getPathInfo(), '/api/') || $request->cookies->has(self::COOKIE)
+            || self::PAYPAL_WEBHOOK === $request->getPathInfo()) {
             return;
         }
         $event->getResponse()->headers->setCookie(Cookie::create(self::COOKIE, bin2hex(random_bytes(18)))

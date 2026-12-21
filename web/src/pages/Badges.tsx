@@ -75,22 +75,24 @@ function BadgeGrid() {
           })}
         </div>
       </section>
-      {families.map((f) => (
-        <section key={f}>
-          <h2 className="mb-2 mt-0 text-base capitalize">{f}</h2>
-          <div className="grid grid-cols-3 gap-3">
-            {list
-              .filter((a) => a.family === f)
-              .map((a) => (
-                <button key={a.id} className="card flex flex-col items-center gap-1 p-2 text-center" onClick={() => setSelected(a)}>
-                  <img src={`/brand/${a.icon}.png`} alt="" className={`h-14 w-14 object-contain ${a.awardedAt ? '' : 'opacity-30 grayscale'}`} />
-                  <span className="font-sub text-xs font-extrabold leading-tight">{a.name}</span>
-                  {a.showcasePosition != null && <span className="text-[10px] font-bold text-gold">★ Showcased</span>}
-                </button>
-              ))}
-          </div>
-        </section>
-      ))}
+      <div className="grid gap-5 lg:grid-cols-2 lg:gap-x-8">
+        {families.map((f) => (
+          <section key={f}>
+            <h2 className="mb-2 mt-0 text-base capitalize">{f}</h2>
+            <div className="grid grid-cols-3 gap-3 lg:grid-cols-4">
+              {list
+                .filter((a) => a.family === f)
+                .map((a) => (
+                  <button key={a.id} className="card flex flex-col items-center gap-1 p-2 text-center" onClick={() => setSelected(a)}>
+                    <img src={`/brand/${a.icon}.png`} alt="" className={`h-14 w-14 object-contain ${a.awardedAt ? '' : 'opacity-30 grayscale'}`} />
+                    <span className="font-sub text-xs font-extrabold leading-tight">{a.name}</span>
+                    {a.showcasePosition != null && <span className="text-[10px] font-bold text-gold">★ Showcased</span>}
+                  </button>
+                ))}
+            </div>
+          </section>
+        ))}
+      </div>
       <Modal open={!!selected} onClose={() => setSelected(null)}>
         {selected && (
           <div className="flex flex-col items-center gap-2 text-center">

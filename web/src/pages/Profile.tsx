@@ -5,10 +5,10 @@ import { CharacterPortrait } from '../components/Avatar'
 import { CategoryIcon } from '../components/Challenge'
 import { PostCard } from '../components/Post'
 import { ReportDialog, type ReportTarget } from '../components/Report'
-import { Empty, ErrorBox, LoadMore, Modal, PageHeader, ProgressBar, Spinner, useToast } from '../components/ui'
+import { Empty, ErrorBox, LoadMore, Modal, PageHeader, PremiumMark, ProgressBar, Spinner, useToast } from '../components/ui'
 import { del, get, patch, post, put, qs } from '../lib/api'
 import { ARCHETYPES, RARITY_STYLE, TIERS, assetImage, pct, timeAgo } from '../lib/format'
-import { useCategories, useCategoryMap, useCharacter, useProfile, useProgression, useUnlocks } from '../lib/queries'
+import { useBillingPlans, useCategories, useCategoryMap, useCharacter, useProfile, useProgression, useUnlocks } from '../lib/queries'
 import { useResetSession, useSession } from '../lib/session'
 import type { Completion, Journal, Page, Post, Progression, PublicProfile, Slot, Stats, UserSummary } from '../lib/types'
 
@@ -17,6 +17,7 @@ export default function MyProfile() {
   const character = useCharacter()
   const progression = useProgression()
   const profile = useProfile()
+  const billing = useBillingPlans()
   const reset = useResetSession()
   const navigate = useNavigate()
 
@@ -36,6 +37,7 @@ export default function MyProfile() {
       <section className="header-band flex flex-col items-center gap-2 px-4 pb-5 pt-5 text-white">
         <CharacterPortrait character={ch} size="md" />
         <p className="mt-1 font-sub text-2xl font-extrabold">{ch.name}</p>
+        {profile.data?.premium && <PremiumMark />}
         <p className="-mt-1 text-sm text-white/80">
           @{user?.username}
           {ch.title && <span className="text-gold"> · {ch.title}</span>}
@@ -57,6 +59,7 @@ export default function MyProfile() {
             [`/u/${user?.username}`, '🌍', 'My public profile'],
             ['/profile/journals', '📖', 'Journals'],
             ['/history', '📜', 'Completion history'],
+            ...(billing.data?.enabled || profile.data?.premium ? [['/premium', '⭐', 'Premium']] : []),
             ['/profile/settings', '⚙️', 'Settings & privacy'],
           ].map(([to, icon, label]) => (
             <Link key={to} to={to} className="flex min-h-12 items-center gap-3 px-4 font-semibold hover:bg-black/5">
@@ -173,7 +176,7 @@ export function CharacterEditor() {
   return (
     <div>
       <PageHeader title="Customise" back="/profile" />
-      <div className="sticky top-12 z-20 flex justify-center bg-parchment/95 py-4 backdrop-blur">
+      <div className="sticky top-12 z-20 flex justify-center bg-parchment/95 lg:top-0 py-4 backdrop-blur">
         <div className="flex flex-col items-center">
           <CharacterPortrait character={ch} size="md" />
           <p className="mt-2 font-sub font-extrabold">{ch.name}</p>
@@ -260,6 +263,8 @@ export function Settings() {
   const [form, setForm] = useState<Record<string, string> | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [password, setPassword] = useState('')
+  // Accounts made with Google have no password; the server then deletes without one.
+  const noPassword = profile.data?.hasPassword === false
 
   const save = useMutation({
     mutationFn: (body: Record<string, string>) => patch('/me/profile', body),
@@ -365,13 +370,19 @@ export function Settings() {
         </section>
       </div>
       <Modal open={deleting} onClose={() => setDeleting(false)} title="Delete your account?">
-        <p className="text-sm">Enter your password to confirm.</p>
-        <input type="password" className="input mt-2" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} aria-label="Password" />
+        {noPassword ? (
+          <p className="text-sm">This account signs in with Google, so there is no password to enter. Deleting cannot be undone.</p>
+        ) : (
+          <>
+            <p className="text-sm">Enter your password to confirm.</p>
+            <input type="password" className="input mt-2" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} aria-label="Password" />
+          </>
+        )}
         <div className="mt-4 flex gap-2">
           <button className="btn-ghost flex-1" onClick={() => setDeleting(false)}>
             Cancel
           </button>
-          <button className="btn-danger flex-1" disabled={!password || remove.isPending} onClick={() => remove.mutate()}>
+          <button className="btn-danger flex-1" disabled={(!noPassword && !password) || remove.isPending} onClick={() => remove.mutate()}>
             Delete forever
           </button>
         </div>
@@ -428,6 +439,7 @@ export function UserProfile() {
       <section className="flex flex-col items-center gap-2 p-4">
         {ch && <CharacterPortrait character={ch} size="md" />}
         <p className="font-sub text-xl font-extrabold">{p.user.displayName}</p>
+        {p.premium && <PremiumMark className="-mt-1" />}
         <p className="-mt-2 text-sm text-charcoal/60">
           @{p.user.username}
           {ch?.title && <span className="text-earth"> · {ch.title}</span>}

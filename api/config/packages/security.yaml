@@ -36,6 +36,9 @@ security:
         - { path: '^/api/v1/users/[^/]+(/(posts|followers|following|journals))?$', methods: [GET], roles: PUBLIC_ACCESS }
         - { path: '^/api/v1/journals/[^/]+/posts$', methods: [GET], roles: PUBLIC_ACCESS }
         - { path: '^/api/v1/media/[^/]+/thumb$', methods: [GET], roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/billing/plans$, methods: [GET], roles: PUBLIC_ACCESS }
+        # PayPal calls this without a session. BillingService checks the signature of every delivery.
+        - { path: ^/api/v1/billing/paypal/webhook$, methods: [POST], roles: PUBLIC_ACCESS }
         - { path: ^/api/, roles: ROLE_USER }
 
     role_hierarchy:

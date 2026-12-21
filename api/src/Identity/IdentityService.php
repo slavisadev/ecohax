@@ -2,11 +2,13 @@
 
 namespace App\Identity;
 
+use App\Events\AccountClosing;
 use App\Events\UserDeleted;
 use App\Events\UserRegistered;
 use App\Shared\ApiException;
 use App\Shared\AuditLog;
 use App\Shared\Security\AuthUser;
+use App\Shared\Security\UserProvider;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
@@ -29,15 +31,30 @@ final class IdentityService
 
     public function register(string $email, string $username, string $password, ?string $displayName, ?string $timezone): AuthUser
     {
+        return $this->create($email, $username, $this->hasher()->hash($password), null, $displayName, $timezone);
+    }
+
+    /** Creates the account of a new player who signed in with Google. The caller has confirmed the age rule. */
+    public function registerWithGoogle(string $sub, string $email, string $username, ?string $displayName, ?string $timezone): AuthUser
+    {
+        if ($this->db->fetchOne('select 1 from users where google_sub = ?', [$sub])) {
+            throw ApiException::conflict('email_taken', 'An account with this email already exists');
+        }
+
+        return $this->create($email, $username, self::unusablePassword(), $sub, $displayName, $timezone);
+    }
+
+    private function create(string $email, string $username, string $passwordHash, ?string $googleSub, ?string $displayName, ?string $timezone): AuthUser
+    {
         if ($this->db->fetchOne('select 1 from users where lower(email) = lower(?)', [trim($email)])) {
             throw ApiException::conflict('email_taken', 'An account with this email already exists');
         }
-        if ($this->db->fetchOne('select 1 from users where lower(username) = lower(?)', [$username])) {
+        if ($this->usernameTaken($username)) {
             throw ApiException::conflict('username_taken', 'That username is taken');
         }
         $id = (int) $this->db->fetchOne(
-            'insert into users (email, username, password_hash, adult_confirmed_at) values (?, ?, ?, now()) returning id',
-            [trim($email), $username, $this->hasher()->hash($password)],
+            'insert into users (email, username, password_hash, google_sub, adult_confirmed_at) values (?, ?, ?, ?, now()) returning id',
+            [trim($email), $username, $passwordHash, $googleSub],
         );
         $name = null === $displayName || '' === trim($displayName) ? $username : trim($displayName);
         $this->db->executeStatement('insert into user_profiles (user_id, display_name, timezone) values (?, ?, ?)',
@@ -45,6 +62,74 @@ final class IdentityService
         $this->events->dispatch(new UserRegistered($id, $username, $name));
 
         return new AuthUser($id, $username, 'USER', true);
+    }
+
+    /**
+     * Finds the account of a Google identity whose email address Google has verified.
+     * The first sign-in links an existing account with the same address. Returns null when there is no account yet.
+     */
+    public function findForGoogle(string $sub, string $email): ?AuthUser
+    {
+        $columns = 'id, username, role, status, password_hash, auth_epoch, google_sub';
+        $row = $this->db->fetchAssociative("select $columns from users where google_sub = ?", [$sub]);
+        if ($row) {
+            return UserProvider::toUser($row);
+        }
+        $row = $this->db->fetchAssociative("select $columns from users where lower(email) = lower(?) and status <> 'DELETED'", [trim($email)]);
+        if (!$row) {
+            return null;
+        }
+        if (null !== $row['google_sub']) {
+            throw new GoogleFailure('google_conflict');
+        }
+        if ('ACTIVE' !== $row['status']) {
+            return UserProvider::toUser($row);
+        }
+        $id = (int) $row['id'];
+        // No email address on this site is verified, so the password of the account may belong to someone
+        // else who registered the address first. Linking replaces the password and ends the open sessions.
+        $this->db->transactional(function () use ($id, $sub): void {
+            $this->db->executeStatement(
+                'update users set google_sub = ?, password_hash = ?, auth_epoch = auth_epoch + 1 where id = ? and google_sub is null',
+                [$sub, self::unusablePassword(), $id],
+            );
+            $this->audit->record($id, 'user.google_linked', 'USER', $id, 'Password replaced, open sessions ended');
+        });
+
+        return UserProvider::toUser($this->db->fetchAssociative("select $columns from users where id = ?", [$id]));
+    }
+
+    /** A free username made from the email address, for the sign-up form of a new Google player. */
+    public function suggestUsername(string $email): string
+    {
+        $base = substr(trim((string) preg_replace('/[^A-Za-z0-9]+/', '_', (string) strstr($email, '@', true)), '_'), 0, 19);
+        if (\strlen($base) < 3) {
+            $base = 'player';
+        }
+        $candidate = $base;
+        for ($try = 0; $try < 20 && $this->usernameTaken($candidate); ++$try) {
+            $candidate = $base.'_'.random_int(10, 9999);
+        }
+
+        return $candidate;
+    }
+
+    private function usernameTaken(string $username): bool
+    {
+        return (bool) $this->db->fetchOne('select 1 from users where lower(username) = lower(?)', [$username]);
+    }
+
+    /** No password matches this value: it is not a hash. Accounts that sign in with Google only have it. */
+    private static function unusablePassword(): string
+    {
+        return '!'.bin2hex(random_bytes(24));
+    }
+
+    public function hasPassword(int $userId): bool
+    {
+        $hash = $this->db->fetchOne('select password_hash from users where id = ?', [$userId]);
+
+        return \is_string($hash) && !str_starts_with($hash, '!');
     }
 
     public static function validZone(?string $tz): string
@@ -167,6 +252,9 @@ final class IdentityService
         if ('DELETED' === $current) {
             throw ApiException::conflict('deleted', 'This account was deleted');
         }
+        if ('SUSPENDED' === $status) {
+            $this->events->dispatch(new AccountClosing($userId));
+        }
         $this->db->executeStatement('update users set status = ? where id = ?', [$status, $userId]);
         $this->audit->record($actorId, 'user.'.strtolower($status), 'USER', $userId, $reason);
     }
@@ -185,7 +273,8 @@ final class IdentityService
     /** Deletes an account by anonymising it; XP history stays for integrity but no longer points to a person. */
     public function deleteAccount(int $userId, string $password): void
     {
-        if (!$this->verifyPassword($userId, $password)) {
+        // An account that signs in with Google only has no password to ask for.
+        if ($this->hasPassword($userId) && !$this->verifyPassword($userId, $password)) {
             throw ApiException::forbidden('Password is incorrect');
         }
         $this->anonymise($userId, $userId);
@@ -210,9 +299,12 @@ final class IdentityService
 
     private function anonymise(int $userId, int $actorId): void
     {
+        // A listener throws when the account still holds something that cannot be released, such as a paid subscription.
+        $this->events->dispatch(new AccountClosing($userId));
         $token = bin2hex(random_bytes(16));
         $this->db->executeStatement(
-            "update users set status = 'DELETED', deleted_at = now(), email = ?, username = ?, password_hash = ? where id = ?",
+            "update users set status = 'DELETED', deleted_at = now(), email = ?, username = ?, password_hash = ?, google_sub = null
+             where id = ?",
             ['deleted+'.$token.'@invalid', 'deleted_'.substr($token, 0, 12), $this->hasher()->hash(bin2hex(random_bytes(16))), $userId],
         );
         $this->db->executeStatement(

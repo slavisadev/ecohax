@@ -11,11 +11,11 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.png', 'apple-touch-icon.png'],
       manifest: {
-        name: 'EcoQuest',
-        short_name: 'EcoQuest',
-        description: 'Small habits. A brighter tomorrow. A solo-first ecological habit RPG.',
-        theme_color: '#2E7D32',
-        background_color: '#F9F0E0',
+        name: 'ecohax',
+        short_name: 'ecohax',
+        description: 'Everyday eco-habits as quests. Do one in real life, tick it off, earn XP and grow your hero and your grove.',
+        theme_color: '#0B1F14',
+        background_color: '#F4F7F1',
         display: 'standalone',
         start_url: '/',
         icons: [
@@ -35,8 +35,8 @@ export default defineConfig({
             options: { cacheName: 'fonts' },
           },
           {
-            // Grove art and sounds are not precached; keep them once seen so the home screen works offline.
-            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/grove/'),
+            // Grove and landing art and sounds are not precached; keep them once seen so the home screen works offline.
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && (url.pathname.startsWith('/grove/') || url.pathname.startsWith('/landing/')),
             handler: 'StaleWhileRevalidate',
             options: { cacheName: 'grove' },
           },

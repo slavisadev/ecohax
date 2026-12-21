@@ -50,6 +50,15 @@ export function PageHeader({ title, back, children }: { title: string; back?: st
   )
 }
 
+/** Shown next to the name of a player with a running Premium subscription. */
+export function PremiumMark({ className = '' }: { className?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full bg-gold px-2 py-0.5 font-sub text-xs font-extrabold text-ink ${className}`}>
+      <span aria-hidden="true">★</span>Premium
+    </span>
+  )
+}
+
 export function ProgressBar({ value, color = 'bg-leaf', className = '' }: { value: number; color?: string; className?: string }) {
   return (
     <div

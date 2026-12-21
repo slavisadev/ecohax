@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { CharacterPortrait } from '../components/Avatar'
 import { CategoryIcon } from '../components/Challenge'
+import { Logo } from '../components/Logo'
 import { Spinner, useToast } from '../components/ui'
 import { get, patch, post } from '../lib/api'
 import { ARCHETYPES } from '../lib/format'
@@ -69,7 +70,8 @@ export default function Onboarding() {
   }
 
   return (
-    <div className="flex min-h-svh flex-col px-5 py-6">
+    <div className="mx-auto flex min-h-svh w-full max-w-2xl flex-col px-5 py-6 lg:py-10">
+      <Logo className="mb-6 self-start" />
       <div className="mb-5 flex items-center gap-2" aria-label={`Step ${step + 1} of 4`}>
         {[0, 1, 2, 3].map((i) => (
           <span key={i} className={`h-2 flex-1 rounded-full ${i <= step ? 'bg-forest' : 'bg-stone'}`} />

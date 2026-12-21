@@ -57,3 +57,42 @@ export function useUnreadCount() {
     refetchInterval: 60_000,
   })
 }
+
+export type BillingPlan = { slug: string; name: string; priceCents: number; currency: string; interval: string }
+export type BillingPlans = { enabled: boolean; plans: BillingPlan[] }
+export type MyBilling = {
+  enabled: boolean
+  premium: boolean
+  subscription: null | {
+    plan: string
+    planName: string
+    priceCents: number
+    currency: string
+    status: 'APPROVAL_PENDING' | 'ACTIVE' | 'SUSPENDED' | 'CANCELLED' | 'EXPIRED'
+    startedAt: string | null
+    currentPeriodEnd: string | null
+    cancelled: boolean
+  }
+}
+
+/** Premium plans. Off (and hidden everywhere) until the server has its PayPal keys. */
+export function useBillingPlans() {
+  return useQuery({
+    queryKey: ['billing', 'plans'],
+    queryFn: () => get<BillingPlans>('/billing/plans').catch((): BillingPlans => ({ enabled: false, plans: [] })),
+    staleTime: 10 * 60_000,
+  })
+}
+
+export function useMyBilling() {
+  return useQuery({ queryKey: ['me', 'billing'], queryFn: () => get<MyBilling>('/me/billing') })
+}
+
+/** Which outside sign-in options the server has keys for. */
+export function useAuthProviders() {
+  return useQuery({
+    queryKey: ['auth', 'providers'],
+    queryFn: () => get<{ google: boolean }>('/auth/providers').catch(() => ({ google: false })),
+    staleTime: 10 * 60_000,
+  })
+}

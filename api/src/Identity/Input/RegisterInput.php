@@ -18,7 +18,7 @@ final class RegisterInput
     #[Assert\Length(max: 40)]
     public ?string $displayName = null;
 
-    #[Assert\IsTrue(message: 'EcoQuest is currently for adults (18+) only')]
+    #[Assert\IsTrue(message: 'ecohax is currently for adults (18+) only')]
     public bool $adult = false;
 
     public ?string $timezone = null;

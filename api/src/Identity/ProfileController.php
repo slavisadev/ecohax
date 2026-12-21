@@ -2,6 +2,7 @@
 
 namespace App\Identity;
 
+use App\Billing\BillingService;
 use App\Identity\Input\OnboardingInput;
 use App\Identity\Input\PasswordInput;
 use App\Identity\Input\ProfileInput;
@@ -19,7 +20,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 #[Route('/api/v1/me')]
 final class ProfileController
 {
-    public function __construct(private readonly Connection $db, private readonly IdentityService $identity)
+    public function __construct(private readonly Connection $db, private readonly IdentityService $identity, private readonly BillingService $billing)
     {
     }
 
@@ -84,7 +85,7 @@ final class ProfileController
     private function view(int $userId): array
     {
         $r = $this->db->fetchAssociative(
-            'select u.email, u.username, u.role, p.* from users u join user_profiles p on p.user_id = u.id where u.id = ?', [$userId]);
+            'select u.email, u.username, u.role, u.password_hash, p.* from users u join user_profiles p on p.user_id = u.id where u.id = ?', [$userId]);
         if (!$r) {
             throw ApiException::notFound('Profile');
         }
@@ -102,6 +103,8 @@ final class ProfileController
             'starterCategories' => $this->identity->starterCategories($userId),
             'onboarded' => null !== $r['onboarded_at'],
             'role' => $r['role'],
+            'premium' => $this->billing->isPremium($userId),
+            'hasPassword' => !str_starts_with($r['password_hash'], '!'),
         ];
     }
 }

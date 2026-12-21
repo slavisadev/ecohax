@@ -6,7 +6,7 @@ import { Empty, ErrorBox, Modal, Spinner, useToast } from '../../components/ui'
 import { del, get, post, put, qs } from '../../lib/api'
 import { POLICY_LABEL, timeAgo } from '../../lib/format'
 import { isAdmin, isModerator, useSession } from '../../lib/session'
-import type { AdminUser, ModAction, PendingReview, ReportGroup, Role } from '../../lib/types'
+import type { AdminSubscription, AdminUser, ModAction, PendingReview, Page, ReportGroup, Role } from '../../lib/types'
 
 export function AdminShell() {
   const { user } = useSession()
@@ -19,6 +19,7 @@ export function AdminShell() {
       ? [
           ['/admin/challenges', 'Challenges'],
           ['/admin/users', 'Users'],
+          ['/admin/subscriptions', 'Premium'],
         ]
       : []),
   ]
@@ -276,6 +277,62 @@ export function UserAdmin() {
             )}
           </div>
         ))
+      )}
+    </div>
+  )
+}
+
+const SUB_STATUS: Record<AdminSubscription['status'], string> = {
+  APPROVAL_PENDING: 'Checkout not finished',
+  ACTIVE: 'Active',
+  SUSPENDED: 'Payment failed',
+  CANCELLED: 'Cancelled',
+  EXPIRED: 'Expired',
+}
+
+/** Premium subscriptions as PayPal last reported them, newest first. */
+export function SubscriptionAdmin() {
+  const [status, setStatus] = useState('ACTIVE')
+  const subs = useQuery({
+    queryKey: ['admin', 'subscriptions', status],
+    queryFn: () => get<Page<AdminSubscription>>(`/admin/billing/subscriptions${qs({ status, limit: 50 })}`),
+  })
+  const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : 'none')
+  return (
+    <div className="flex flex-col gap-3">
+      <label className="label" htmlFor="sub-status">
+        Status
+      </label>
+      <select id="sub-status" className="input -mt-2 max-w-xs" value={status} onChange={(e) => setStatus(e.target.value)}>
+        <option value="">All</option>
+        {Object.entries(SUB_STATUS).map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
+      {subs.isPending ? (
+        <Spinner />
+      ) : subs.error ? (
+        <ErrorBox error={subs.error} />
+      ) : !subs.data!.items.length ? (
+        <Empty title="No subscriptions here" />
+      ) : (
+        <ul className="card divide-y divide-stone/70">
+          {subs.data!.items.map((s) => (
+            <li key={s.id} className="p-3 text-sm">
+              <Link to={`/u/${s.username}`} className="font-bold text-forest">
+                @{s.username}
+              </Link>{' '}
+              · {s.plan} · <b>{SUB_STATUS[s.status]}</b>
+              {s.env === 'sandbox' && <span className="ml-2 rounded bg-stone px-1.5 py-0.5 text-xs font-bold">TEST</span>}
+              <p className="text-xs text-charcoal/70">
+                Started {date(s.startedAt)} · paid until {date(s.currentPeriodEnd)} · total paid{' '}
+                {new Intl.NumberFormat('en-US', { style: 'currency', currency: s.currency }).format(s.totalPaidCents / 100)} · PayPal {s.paypalSubscriptionId}
+              </p>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   )

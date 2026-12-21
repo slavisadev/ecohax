@@ -191,7 +191,7 @@ final class DemoContent
     ];
 
     public const array FREE_POSTS = [
-        'Week {n} on EcoQuest. Never thought I would care this much about a streak.',
+        'Week {n} on ecohax. Never thought I would care this much about a streak.',
         'Anyone else get unreasonably happy when the recycling bin is fuller than the trash bin?',
         'Small reminder: you do not have to be perfect. Just better than last week.',
         'Our office started a sorting station after I kept bringing it up. Persistence pays off.',

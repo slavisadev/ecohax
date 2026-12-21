@@ -15,6 +15,7 @@ final class AuthUser implements UserInterface, PasswordAuthenticatedUserInterfac
         public readonly string $role,
         public readonly bool $active,
         private readonly ?string $passwordHash = null,
+        public readonly int $epoch = 0,
     ) {
     }
 
@@ -43,21 +44,24 @@ final class AuthUser implements UserInterface, PasswordAuthenticatedUserInterfac
         return 'ADMIN' === $this->role;
     }
 
-    /** A changed role or username (deletion renames the account) signs the user out. */
+    /** A changed role, username (deletion renames the account) or epoch (users.auth_epoch) signs the user out. */
     public function isEqualTo(UserInterface $user): bool
     {
-        return $user instanceof self && $user->id === $this->id && $user->username === $this->username && $user->role === $this->role;
+        return $user instanceof self && $user->id === $this->id && $user->username === $this->username && $user->role === $this->role
+            && $user->epoch === $this->epoch;
     }
 
     public function __serialize(): array
     {
-        return ['id' => $this->id, 'username' => $this->username, 'role' => $this->role, 'active' => $this->active];
+        return ['id' => $this->id, 'username' => $this->username, 'role' => $this->role, 'active' => $this->active, 'epoch' => $this->epoch];
     }
 
     public function __unserialize(array $data): void
     {
         [$this->id, $this->username, $this->role, $this->active] = [$data['id'], $data['username'], $data['role'], $data['active']];
         $this->passwordHash = null;
+        // Sessions written before the column existed have no epoch. Zero is the column default.
+        $this->epoch = $data['epoch'] ?? 0;
     }
 
     public function eraseCredentials(): void

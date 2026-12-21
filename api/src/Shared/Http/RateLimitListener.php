@@ -20,11 +20,16 @@ final class RateLimitListener
     private const array RULES = [
         ['POST', '/api/v1/auth/login', null, 10, '5 minutes'],
         ['POST', '/api/v1/auth/register', null, 5, '1 hour'],
+        ['GET', '/api/v1/auth/google', null, 30, '5 minutes'],
+        ['POST', '/api/v1/auth/google/complete', null, 10, '1 hour'],
         ['POST', '/api/v1/me/challenges', '/completions', 30, '10 minutes'],
         ['POST', '/api/v1/media/upload-intents', null, 30, '1 hour'],
         ['POST', '/api/v1/posts', null, 40, '1 hour'],
         ['POST', '/api/v1/discussions', null, 40, '1 hour'],
         ['POST', '/api/v1/reports', null, 20, '1 hour'],
+        ['POST', '/api/v1/me/billing/subscriptions', null, 10, '1 hour'],
+        // Each delivery costs a call to PayPal for the signature check, so one address cannot flood it.
+        ['POST', '/api/v1/billing/paypal/webhook', null, 300, '1 minute'],
     ];
 
     /** @var array<int, RateLimiterFactory> */

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { ARCHETYPES, assetImage, isoDate, pct, portraitImage, tierFor } from './format'
+import { ARCHETYPES, assetImage, categoryIcon, isoDate, pct, portraitImage, tierFor } from './format'
 
 // Paths of the hero art in public/, found at build time without loading the files.
 const ART = Object.keys(import.meta.glob('../../public/brand/{characters,portraits,companions}/*.webp', { query: '?url' }))
+const ICONS = Object.keys(import.meta.glob('../../public/brand/icons/*.{webp,png}', { query: '?url' }))
 
 describe('format helpers', () => {
   it('maps levels to the style guide tiers', () => {
@@ -24,6 +25,16 @@ describe('format helpers', () => {
       for (const url of [assetImage('BASE', a.key), portraitImage(a.key), assetImage('COMPANION', a.companion)]) {
         expect(ART, String(url)).toContain(`../../public${url}`)
       }
+    }
+  })
+  it('has an icon on disk for every skill path and every other category key', () => {
+    for (const key of ['waste', 'water', 'energy', 'food', 'transport', 'shopping']) {
+      expect(categoryIcon(key)).toMatch(new RegExp(`^/brand/icons/${key}\\.[0-9a-f]{8}\\.webp$`))
+      expect(ICONS, key).toContain(`../../public${categoryIcon(key)}`)
+    }
+    for (const key of ['advocacy', 'community', 'digital', 'home', 'nature', 'wellbeing']) {
+      expect(categoryIcon(key)).toBe(`/brand/icons/${key}.png`)
+      expect(ICONS, key).toContain(`../../public${categoryIcon(key)}`)
     }
   })
   it('clamps progress percentages', () => {

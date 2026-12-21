@@ -67,7 +67,16 @@ export const TOPIC_KINDS: Record<string, string> = {
   LOCAL: 'Local tip',
 }
 
-export const categoryIcon = (icon: string) => `/brand/icons/${icon}.png`
+/** The six skill paths have redrawn icons. Their file names carry a content hash, so a cached old icon is never reused. */
+const SKILL_ICONS: Record<string, string> = {
+  waste: 'waste.45619998',
+  water: 'water.df1c367e',
+  energy: 'energy.20e7e388',
+  food: 'food.0bf0c8b2',
+  transport: 'transport.8f1cd49d',
+  shopping: 'shopping.fcfd3773',
+}
+export const categoryIcon = (icon: string) => (SKILL_ICONS[icon] ? `/brand/icons/${SKILL_ICONS[icon]}.webp` : `/brand/icons/${icon}.png`)
 
 /** Asset keys map to the art in public/brand. Heroes and companions are cut out, areas are full scenes. */
 export function assetImage(slot: string, key: string | undefined): string | null {

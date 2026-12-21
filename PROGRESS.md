@@ -89,6 +89,9 @@ The full plan was in `/root/.claude/plans/abstract-swinging-hummingbird.md`. Tha
 - [x] admin account deletion: `DELETE /api/v1/admin/users/{id}` (not self, not admins) + Delete button on /admin/users
 - [x] `slavisa` (slavisadev@gmail.com) promoted to ADMIN on 2026-10-16
 
+- [x] 2026-12-21 New skill path icons from the designers (deployed the same day)
+  - Six redrawn icons as versioned WebP in `web/public/brand/icons` (`energy.20e7e388.webp`, `food.0bf0c8b2.webp`, `shopping.fcfd3773.webp`, `transport.8f1cd49d.webp`, `waste.45619998.webp`, `water.df1c367e.webp`); the six PNGs they replace are deleted. `categoryIcon` in `web/src/lib/format.ts` maps the six keys to the new files, other keys keep `.png`. On-disk check in `web/src/lib/format.test.ts`.
+
 ## Open items / next steps
 - The `ECOSESSION` cookie is sent without the `Secure` flag in production. `cookie_secure: '%env(bool:COOKIE_SECURE)%'` in `api/config/packages/framework.yaml` is resolved when the image is built, where `.env` says `COOKIE_SECURE=0`, so the value in `/etc/ecoquest/api.env` has no effect on the session cookie (the XSRF-TOKEN cookie reads the variable at run time and is `Secure`). Fix: `cookie_secure: auto`, then `deploy/deploy.sh`. HSTS on both sites limits the exposure. Found on 2026-12-17, not fixed yet.
 - Remote since 2026-12-21: `origin` = `git@github-ecoquest:slavisadev/ecohax.git` (public repository on GitHub, deploy key `~/.ssh/ecoquest_deploy`). `main` tracks `origin/main`. The repository is public, so no secret may ever be committed.

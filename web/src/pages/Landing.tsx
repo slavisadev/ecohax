@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { Logo } from '../components/Logo'
 import { get } from '../lib/api'
+import { useBusinessConfig } from '../lib/business'
 import { ARCHETYPES, TIERS, categoryIcon } from '../lib/format'
 import { groveState } from '../lib/grove'
 import { useCategories } from '../lib/queries'
@@ -48,6 +49,7 @@ export function Welcome() {
 }
 
 function Hero() {
+  const business = useBusinessConfig().data?.enabled
   return (
     <header className="relative isolate overflow-hidden bg-ink text-white">
       <picture>
@@ -61,6 +63,11 @@ function Hero() {
           <Logo tone="dark" />
         </Link>
         <span className="flex-1" />
+        {business && (
+          <Link to="/business" className="hidden rounded-full px-4 py-2 font-sub font-bold text-white/90 hover:bg-white/10 sm:block">
+            For business
+          </Link>
+        )}
         <Link to="/login" className="rounded-full px-4 py-2 font-sub font-bold text-white/90 hover:bg-white/10">
           Log in
         </Link>
@@ -68,6 +75,15 @@ function Hero() {
           Start free
         </Link>
       </nav>
+      {/* The top row has no room for a third link on a phone. */}
+      {business && (
+        <Link to="/business" className="mx-5 flex min-h-11 items-center justify-between gap-3 rounded-2xl border border-white/15 bg-white/10 px-4 py-2 text-sm text-white/85 sm:hidden">
+          <span>
+            <b className="font-sub text-white">For business</b> · a 30-day team challenge
+          </span>
+          <span aria-hidden="true">›</span>
+        </Link>
+      )}
 
       <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-14 pt-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-16 lg:px-10 lg:pb-24 lg:pt-14">
         <div>
@@ -180,7 +196,7 @@ export function Demo() {
   )
 }
 
-function Section({ eyebrow, title, intro, children, dark = false, id }: { eyebrow: string; title: string; intro?: string; children: React.ReactNode; dark?: boolean; id?: string }) {
+export function Section({ eyebrow, title, intro, children, dark = false, id }: { eyebrow: string; title: string; intro?: string; children: React.ReactNode; dark?: boolean; id?: string }) {
   return (
     <section id={id} className={dark ? 'bg-ink text-white' : ''}>
       <div className="mx-auto max-w-7xl px-5 py-16 lg:px-10 lg:py-24">
@@ -340,6 +356,7 @@ function Together() {
 }
 
 function Closing() {
+  const business = useBusinessConfig().data?.enabled
   return (
     <footer className="bg-ink text-white">
       <div className="mx-auto max-w-7xl px-5 py-16 lg:px-10 lg:py-24">
@@ -359,6 +376,11 @@ function Closing() {
         <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-white/60">
           <Logo tone="dark" size="sm" />
           <span>In beta. For adults, 18 and over.</span>
+          {business && (
+            <Link to="/business" className="underline hover:text-white">
+              For business
+            </Link>
+          )}
           <span className="flex-1" />
           <span>© {YEAR} ecohax</span>
         </div>

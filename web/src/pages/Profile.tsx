@@ -7,6 +7,7 @@ import { PostCard } from '../components/Post'
 import { ReportDialog, type ReportTarget } from '../components/Report'
 import { Empty, ErrorBox, LoadMore, Modal, PageHeader, PremiumMark, ProgressBar, Spinner, useToast } from '../components/ui'
 import { del, get, patch, post, put, qs } from '../lib/api'
+import { useBusinessConfig } from '../lib/business'
 import { ARCHETYPES, RARITY_STYLE, TIERS, assetImage, pct, timeAgo } from '../lib/format'
 import { useBillingPlans, useCategories, useCategoryMap, useCharacter, useProfile, useProgression, useUnlocks } from '../lib/queries'
 import { useResetSession, useSession } from '../lib/session'
@@ -18,6 +19,7 @@ export default function MyProfile() {
   const progression = useProgression()
   const profile = useProfile()
   const billing = useBillingPlans()
+  const business = useBusinessConfig()
   const reset = useResetSession()
   const navigate = useNavigate()
 
@@ -61,6 +63,7 @@ export default function MyProfile() {
             ['/history', '📜', 'Completion history'],
             ...(billing.data?.enabled || profile.data?.premium ? [['/premium', '⭐', 'Premium']] : []),
             ['/profile/settings', '⚙️', 'Settings & privacy'],
+            ...(business.data?.enabled ? [['/business', '🌲', 'For business']] : []),
           ].map(([to, icon, label]) => (
             <Link key={to} to={to} className="flex min-h-12 items-center gap-3 px-4 font-semibold hover:bg-black/5">
               <span>{icon}</span>

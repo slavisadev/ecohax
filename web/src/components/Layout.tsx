@@ -1,4 +1,5 @@
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router'
+import { useBusinessConfig } from '../lib/business'
 import { pct } from '../lib/format'
 import { useBillingPlans, useCharacter, useProfile, useProgression, useUnreadCount } from '../lib/queries'
 import { isModerator, useSession } from '../lib/session'
@@ -34,6 +35,7 @@ export function AppShell() {
   const profile = useProfile()
   const unread = useUnreadCount()
   const billing = useBillingPlans()
+  const business = useBusinessConfig()
   const location = useLocation()
 
   if (loading) return <Spinner />
@@ -92,6 +94,11 @@ export function AppShell() {
           )}
         </nav>
         <span className="flex-1" />
+        {business.data?.enabled && (
+          <Link to="/business" className="rounded-xl px-3 py-2 font-sub text-sm font-bold text-white/60 transition hover:bg-white/10 hover:text-white">
+            For business
+          </Link>
+        )}
         <SidebarPlayer />
       </aside>
 

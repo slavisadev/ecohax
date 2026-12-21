@@ -31,6 +31,8 @@ final class RateLimitListener
         ['POST', '/api/v1/me/billing/subscriptions', null, 10, '1 hour'],
         // Each delivery costs a call to PayPal for the signature check, so one address cannot flood it.
         ['POST', '/api/v1/billing/paypal/webhook', null, 300, '1 minute'],
+        ['POST', '/api/v1/business/pilot-requests', null, 8, '1 hour'],
+        ['POST', '/api/v1/business/events', null, 120, '10 minutes'],
     ];
 
     /** @var array<int, RateLimiterFactory> */

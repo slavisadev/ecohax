@@ -2,6 +2,8 @@ import { Navigate, Route, Routes } from 'react-router'
 import { AppShell, PlainShell } from './components/Layout'
 import { GoogleRegister, Login, Register } from './pages/Auth'
 import Badges from './pages/Badges'
+import Business from './pages/Business'
+import BusinessDemo from './pages/BusinessDemo'
 import ChallengeDetail from './pages/ChallengeDetail'
 import Community, { NewTopic, PostDetail, TopicPage } from './pages/Community'
 import GuestWelcome from './pages/GuestWelcome'
@@ -12,7 +14,7 @@ import Onboarding from './pages/Onboarding'
 import Premium from './pages/Premium'
 import MyProfile, { CharacterEditor, History, JournalPage, MyJournals, Settings, UserProfile } from './pages/Profile'
 import Quests from './pages/Quests'
-import { ActionLog, AdminShell, ReportQueue, ReviewQueue, SubscriptionAdmin, UserAdmin } from './pages/admin/Admin'
+import { ActionLog, AdminShell, BusinessAdmin, ReportQueue, ReviewQueue, SubscriptionAdmin, UserAdmin } from './pages/admin/Admin'
 import { ChallengeEditor, ChallengeList } from './pages/admin/ChallengeAdmin'
 
 export default function App() {
@@ -25,6 +27,8 @@ export default function App() {
         <Route path="/register/google" element={<GoogleRegister />} />
         <Route path="/onboarding" element={<Onboarding />} />
         <Route path="/guest-welcome" element={<GuestWelcome />} />
+        <Route path="/business" element={<Business />} />
+        <Route path="/business/demo" element={<BusinessDemo />} />
       </Route>
       <Route element={<AppShell />}>
         <Route index element={<Home />} />
@@ -53,6 +57,7 @@ export default function App() {
           <Route path="challenges/:id" element={<ChallengeEditor />} />
           <Route path="users" element={<UserAdmin />} />
           <Route path="subscriptions" element={<SubscriptionAdmin />} />
+          <Route path="business" element={<BusinessAdmin />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

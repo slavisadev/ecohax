@@ -39,6 +39,8 @@ security:
         - { path: ^/api/v1/billing/plans$, methods: [GET], roles: PUBLIC_ACCESS }
         # PayPal calls this without a session. BillingService checks the signature of every delivery.
         - { path: ^/api/v1/billing/paypal/webhook$, methods: [POST], roles: PUBLIC_ACCESS }
+        # The company offer: its switch and price, the pilot request form and the funnel counter.
+        - { path: ^/api/v1/business/, roles: PUBLIC_ACCESS }
         - { path: ^/api/, roles: ROLE_USER }
 
     role_hierarchy:

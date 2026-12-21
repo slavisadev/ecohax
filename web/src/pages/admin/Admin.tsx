@@ -1,15 +1,17 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, NavLink, Navigate, Outlet } from 'react-router'
 import { AuthorLine } from '../../components/Avatar'
-import { Empty, ErrorBox, Modal, Spinner, useToast } from '../../components/ui'
+import { Empty, ErrorBox, LoadMore, Modal, Spinner, useToast } from '../../components/ui'
 import { del, get, post, put, qs } from '../../lib/api'
+import { useBusinessConfig, type Funnel, type PilotRequestRow } from '../../lib/business'
 import { POLICY_LABEL, timeAgo } from '../../lib/format'
 import { isAdmin, isModerator, useSession } from '../../lib/session'
 import type { AdminSubscription, AdminUser, ModAction, PendingReview, Page, ReportGroup, Role } from '../../lib/types'
 
 export function AdminShell() {
   const { user } = useSession()
+  const business = useBusinessConfig()
   if (!isModerator(user)) return <Navigate to="/" replace />
   const tabs = [
     ['/admin/reviews', 'Reviews'],
@@ -20,6 +22,7 @@ export function AdminShell() {
           ['/admin/challenges', 'Challenges'],
           ['/admin/users', 'Users'],
           ['/admin/subscriptions', 'Premium'],
+          ...(business.data?.enabled ? [['/admin/business', 'Business']] : []),
         ]
       : []),
   ]
@@ -334,6 +337,81 @@ export function SubscriptionAdmin() {
           ))}
         </ul>
       )}
+    </div>
+  )
+}
+
+const FUNNEL_STEPS: [keyof Funnel['steps'], string][] = [
+  ['business_view', 'Saw the business page'],
+  ['demo_start', 'Opened the team demo'],
+  ['demo_forest_change', 'Grew the demo forest'],
+  ['demo_report_preview', 'Opened the demo report'],
+  ['pilot_cta', 'Clicked "Request a pilot"'],
+  ['pilot_request', 'Sent a request'],
+]
+
+/** Pilot requests from /business and how many visitors reached each step on the way. */
+export function BusinessAdmin() {
+  const funnel = useQuery({ queryKey: ['admin', 'business', 'funnel'], queryFn: () => get<Funnel>('/admin/business/funnel?days=30') })
+  const requests = useInfiniteQuery({
+    queryKey: ['admin', 'business', 'requests'],
+    queryFn: ({ pageParam }) => get<Page<PilotRequestRow>>(`/admin/business/pilot-requests${qs({ before: pageParam, limit: 50 })}`),
+    initialPageParam: undefined as number | undefined,
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+  })
+  const rows = requests.data?.pages.flatMap((p) => p.items) ?? []
+  return (
+    <div className="flex flex-col gap-4">
+      <section aria-labelledby="funnel-title">
+        <h2 id="funnel-title" className="mb-1 text-lg">
+          Visitors, last 30 days
+        </h2>
+        <p className="mb-3 text-sm text-charcoal/70">One visitor counts once a day per step. Visitors who ask not to be tracked are not counted.</p>
+        {funnel.isPending ? (
+          <Spinner />
+        ) : funnel.error ? (
+          <ErrorBox error={funnel.error} />
+        ) : (
+          <dl className="m-0 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {FUNNEL_STEPS.map(([step, label]) => (
+              <div key={step} className="card p-3">
+                <dd className="m-0 font-sub text-3xl font-extrabold tracking-tight">{funnel.data.steps[step] ?? 0}</dd>
+                <dt className="text-xs text-charcoal/70">{label}</dt>
+              </div>
+            ))}
+          </dl>
+        )}
+      </section>
+      <section aria-labelledby="requests-title">
+        <h2 id="requests-title" className="mb-3 text-lg">
+          Pilot requests{funnel.data ? ` · ${funnel.data.requests} in 30 days` : ''}
+        </h2>
+        {requests.isPending ? (
+          <Spinner />
+        ) : requests.error ? (
+          <ErrorBox error={requests.error} />
+        ) : !rows.length ? (
+          <Empty title="No requests yet" />
+        ) : (
+          <ul className="card divide-y divide-stone/70">
+            {rows.map((r) => (
+              <li key={r.id} className="p-3 text-sm">
+                <b>{r.company}</b> · {r.teamSize} people{r.preferredStart ? ` · start ${r.preferredStart}` : ''}
+                <p className="text-charcoal/80">
+                  {r.name} ·{' '}
+                  <a href={`mailto:${r.email}`} className="font-bold text-forest">
+                    {r.email}
+                  </a>
+                </p>
+                <p className="text-xs text-charcoal/60">Sent {new Date(r.createdAt).toLocaleString()}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-3">
+          <LoadMore hasMore={!!requests.hasNextPage} loading={requests.isFetchingNextPage} onClick={() => void requests.fetchNextPage()} />
+        </div>
+      </section>
     </div>
   )
 }

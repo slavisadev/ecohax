@@ -46,7 +46,8 @@ export default defineConfig({
     }),
   ],
   server: {
-    proxy: { '/api': 'http://127.0.0.1:8080' },
+    // deploy/preview-business.sh points this at its own API container.
+    proxy: { '/api': process.env.VITE_API_PROXY ?? 'http://127.0.0.1:8080' },
   },
   test: {
     environment: 'jsdom',
